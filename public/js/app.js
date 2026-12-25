@@ -350,6 +350,88 @@ function handleChooseOption(choiceIndex) {
   render();
 }
 
+function openCatalogModal() {
+  renderCatalogList();
+  document.getElementById("catalog-modal").classList.remove("hidden");
+}
+
+function closeCatalogModal() {
+  document.getElementById("catalog-modal").classList.add("hidden");
+}
+
+function renderCatalogList() {
+  const listEl = document.getElementById("catalog-list");
+  if (!listEl) return;
+
+  const sectorFilter = document.getElementById("catalog-sector-filter")?.value || "all";
+  const actFilter = document.getElementById("catalog-act-filter")?.value || "all";
+  const query = (document.getElementById("catalog-search-input")?.value || "").trim().toLowerCase();
+
+  const filtered = scenarios.filter(s => {
+    const sec = s.sector || BALANCE.DEFAULT_SECTOR;
+    if (sectorFilter !== "all" && sec !== sectorFilter) return false;
+    if (actFilter !== "all" && String(s.act) !== actFilter) return false;
+    if (query) {
+      const hay = `${s.title} ${s.summary} ${s.channel} ${s.sender}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div class="text-center py-8 font-mono text-xs text-slate-400">Tidak ada skenario yang cocok dengan filter tersebut.</div>`;
+    return;
+  }
+
+  const sevBadge = {
+    CRITICAL: "bg-vice-magenta/20 text-vice-magenta border-vice-magenta/50",
+    HIGH: "bg-vice-coral/20 text-vice-coral border-vice-coral/50",
+    MEDIUM: "bg-vice-cyan/15 text-vice-cyan border-vice-cyan/40"
+  };
+
+  listEl.innerHTML = filtered.map(s => {
+    const secCfg = getSectorConfig(s.sector);
+    const isCurrent = state && s.id === state.currentScenarioId && (state.sector || BALANCE.DEFAULT_SECTOR) === (s.sector || BALANCE.DEFAULT_SECTOR);
+    return `
+      <div class="rounded-xl border ${isCurrent ? "border-vice-cyan/60 bg-vice-cyan/5" : "border-white/10 bg-black/35"} p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1 flex-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap font-mono text-[10px]">
+            <span class="px-2 py-0.5 rounded bg-white/10 text-vice-cyan font-bold">${secCfg.badge}</span>
+            <span class="px-2 py-0.5 rounded bg-white/5 text-slate-300">ACT ${s.act || 1}</span>
+            <span class="px-2 py-0.5 rounded border ${sevBadge[s.severity] || sevBadge.MEDIUM} font-bold">${s.severity}</span>
+            <span class="text-slate-400 truncate">#${s.channel}</span>
+          </div>
+          <div class="font-display text-sm font-bold text-white">${s.title}</div>
+          <p class="text-xs text-slate-400 line-clamp-2">${s.summary}</p>
+        </div>
+        <button type="button" data-play-scenario="${s.id}"
+          class="px-3 py-2 rounded-xl border border-vice-cyan/50 bg-vice-cyan/15 hover:bg-vice-cyan/25 text-xs font-mono font-bold text-vice-cyan shrink-0 transition-all">
+          ${isCurrent ? "✓ Sedang Aktif" : "▶ Mainkan"}
+        </button>
+      </div>
+    `;
+  }).join("");
+}
+
+function jumpToScenario(scenarioId) {
+  const target = scenarios.find(s => s.id === scenarioId);
+  if (!target) return;
+
+  const targetSector = target.sector || BALANCE.DEFAULT_SECTOR;
+  setActiveSector(targetSector);
+  state = loadSavedState(scenarios, targetSector);
+  if (state.gameOver) {
+    state = createInitialState(scenarios, targetSector);
+  }
+  state.currentScenarioId = target.id;
+  state.rcaDone = false;
+  state.recentScenarioIds = [...(state.recentScenarioIds || []), target.id].slice(-12);
+  persistState(state);
+  closeCatalogModal();
+  SFX.incidentPing();
+  render();
+}
+
 function openResetModal() {
   document.getElementById("reset-modal").classList.remove("hidden");
 }
@@ -386,6 +468,16 @@ function wireEvents() {
     document.getElementById("audio-label").textContent = enabled ? "SFX ON" : "MUTED";
   });
 
+  document.getElementById("catalog-open-btn")?.addEventListener("click", openCatalogModal);
+  document.getElementById("catalog-close-btn")?.addEventListener("click", closeCatalogModal);
+  document.getElementById("catalog-sector-filter")?.addEventListener("change", renderCatalogList);
+  document.getElementById("catalog-act-filter")?.addEventListener("change", renderCatalogList);
+  document.getElementById("catalog-search-input")?.addEventListener("input", renderCatalogList);
+  document.getElementById("catalog-list")?.addEventListener("click", event => {
+    const playBtn = event.target.closest("[data-play-scenario]");
+    if (playBtn) jumpToScenario(playBtn.dataset.playScenario);
+  });
+
   document.getElementById("reset-open-btn").addEventListener("click", openResetModal);
   document.getElementById("reset-cancel-btn").addEventListener("click", closeResetModal);
   document.getElementById("reset-confirm-btn").addEventListener("click", confirmReset);
@@ -413,6 +505,10 @@ async function init() {
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     scenarios = await res.json();
+    const countBadge = document.getElementById("catalog-count-badge");
+    const totalTitle = document.getElementById("catalog-total-title");
+    if (countBadge) countBadge.textContent = String(scenarios.length);
+    if (totalTitle) totalTitle.textContent = String(scenarios.length);
     state = loadSavedState(scenarios, getActiveSector());
     persistState(state);
     render();

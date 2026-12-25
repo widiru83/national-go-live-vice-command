@@ -79,6 +79,11 @@
           STABLE
         </div>
 
+        <button id="catalog-open-btn" type="button" title="Lihat Semua Skenario"
+          class="px-3 py-1.5 rounded-xl border border-vice-cyan/40 bg-vice-cyan/10 hover:bg-vice-cyan/25 text-xs font-mono font-semibold text-vice-cyan transition-all">
+          📚 Katalog (<span id="catalog-count-badge">50</span>)
+        </button>
+
         <button id="audio-toggle-btn" type="button" title="Toggle Suara Notifikasi"
           class="px-3 py-1.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-mono text-slate-200 flex items-center gap-1.5 transition-all">
           <span id="audio-icon">🔊</span>
@@ -186,6 +191,43 @@
       </aside>
     </div>
   </main>
+
+  <!-- MODAL: SCENARIO CATALOG -->
+  <div id="catalog-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="vice-card vice-card-cyan rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div>
+          <h3 class="font-display text-lg font-bold text-white">Katalog Skenario Simulasi (<span id="catalog-total-title">50</span>)</h3>
+          <p class="text-xs font-mono text-slate-400">Pilih sektor, cari topik proyek publik, atau langsung mainkan skenario pilihan Anda.</p>
+        </div>
+        <button id="catalog-close-btn" type="button" class="px-3 py-1.5 rounded-xl border border-white/15 text-xs font-mono text-slate-300 hover:bg-white/10 transition-colors">✕ Tutup</button>
+      </div>
+
+      <div class="px-5 py-3 border-b border-white/10 bg-black/30 flex flex-wrap items-center gap-2.5 shrink-0">
+        <select id="catalog-sector-filter" aria-label="Filter Sektor Katalog"
+          class="bg-[#120624] border border-white/15 rounded-xl px-3 py-1.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-vice-cyan">
+          <option value="all">Semua Sektor</option>
+          <option value="it_govtech">💻 GovTech / IT Nasional</option>
+          <option value="mrt_transport">🚇 MRT &amp; Transportasi</option>
+          <option value="konstruksi_pupr">🏗️ Konstruksi &amp; PSN</option>
+          <option value="kementerian_publik">🏛️ Program Kementerian</option>
+        </select>
+
+        <select id="catalog-act-filter" aria-label="Filter Act Katalog"
+          class="bg-[#120624] border border-white/15 rounded-xl px-3 py-1.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-vice-cyan">
+          <option value="all">Semua Act (1–3)</option>
+          <option value="1">Act I (Hari 1–10)</option>
+          <option value="2">Act II (Hari 11–20)</option>
+          <option value="3">Act III (Hari 21–30)</option>
+        </select>
+
+        <input id="catalog-search-input" type="search" placeholder="Cari proyek (mis. MBG, Coretax, MRT, IKN)..."
+          class="flex-1 min-w-[200px] bg-[#120624] border border-white/15 rounded-xl px-3 py-1.5 text-xs font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-vice-cyan" />
+      </div>
+
+      <div id="catalog-list" class="p-5 space-y-2.5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
 
   <!-- MODAL: RESET CONFIRMATION -->
   <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
