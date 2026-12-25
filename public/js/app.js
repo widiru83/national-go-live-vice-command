@@ -15,7 +15,7 @@ import {
   runRcaAction
 } from "./engine.js";
 
-const SCENARIOS_VERSION = "1.1.0";
+const SCENARIOS_VERSION = "1.2.0";
 const ACTIVE_SECTOR_KEY = "vice_command_active_sector_v1";
 
 let scenarios = [];

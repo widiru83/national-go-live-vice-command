@@ -2071,5 +2071,1052 @@
         }
       }
     ]
+  },
+  {
+    "id": "gov_coretax_migration",
+    "sector": "it_govtech",
+    "act": 1,
+    "channel": "CORETAX-KEMENKEU",
+    "sender": "Tim Implementasi • DJP Kemenkeu",
+    "severity": "CRITICAL",
+    "title": "Coretax: Antrean Penerbitan Faktur Pajak & SPT Nasional Melambat",
+    "summary": "Menjelang batas pelaporan bulanan, jutaan wajib pajak mengakses portal Coretax secara bersamaan, memicu latensi penerbitan faktur dan keluhan pelaku usaha.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -30
+    },
+    "rcaResult": "Validasi sertifikat digital dan sinkronisasi NPWP/NIK dilakukan sinkron pada setiap klik tanpa antrean asinkron.",
+    "choices": [
+      {
+        "label": "Pisahkan Antrean Asinkron Faktur Massal & Optimasi Cache (RCA)",
+        "hint": "Beban portal turun drastis dan penerbitan faktur kembali lancar.",
+        "requiresRCA": true,
+        "refactorTd": 8,
+        "effects": {
+          "uptime": 10,
+          "trust": 9,
+          "morale": 2,
+          "budget": -35
+        },
+        "log": "Menerapkan antrean asinkron untuk faktur pajak massal berdasarkan RCA."
+      },
+      {
+        "label": "Buka Jalur Pelaporan Alternatif Sementara & Perpanjang Tenggat",
+        "hint": "Meredam kepanikan wajib pajak, tapi menimbulkan kerja rekonsiliasi tambahan.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 5,
+          "trust": 4,
+          "morale": -3,
+          "budget": -45,
+          "techDebt": 9
+        },
+        "log": "Membuka kanal pelaporan cadangan dan melonggarkan batas waktu.",
+        "delayed": {
+          "daysLater": 3,
+          "title": "Backlog Rekonsiliasi Data Faktur Ganda",
+          "message": "Data dari kanal alternatif memicu duplikasi nomor seri yang harus direkonsiliasi manual.",
+          "effects": {
+            "uptime": -6,
+            "trust": -6,
+            "budget": -50
+          }
+        }
+      },
+      {
+        "label": "Tambah Kapasitas Komputasi Cloud Darurat",
+        "hint": "Mengurangi timeout sementara dengan biaya infrastruktur tinggi.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 7,
+          "trust": 5,
+          "morale": 0,
+          "budget": -135,
+          "techDebt": 6
+        },
+        "log": "Melakukan scale-up node komputasi portal pajak secara darurat."
+      }
+    ]
+  },
+  {
+    "id": "gov_ikd_ina_digital",
+    "sector": "it_govtech",
+    "act": 2,
+    "channel": "INA-DIGITAL-IKD",
+    "sender": "Tim Arsitektur • INA DIGITAL & Dukcapil",
+    "severity": "HIGH",
+    "title": "Integrasi IKD & Portal Layanan Publik Terpadu (INA DIGITAL) Tersendat",
+    "summary": "Saat menghubungkan layanan kesehatan, pendidikan, dan bantuan sosial melalui SSO Identitas Kependudukan Digital (IKD), terjadi kegagalan verifikasi biometrik di perangkat lawas.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -25
+    },
+    "rcaResult": "Liveness detection kamera mewajibkan resolusi tinggi yang tidak didukung 25% ponsel warga di daerah.",
+    "choices": [
+      {
+        "label": "Terapkan Adaptive Liveness & Fallback Verifikasi OTP Terdaftar (RCA)",
+        "hint": "Layanan inklusif bagi seluruh warga tanpa menurunkan standar keamanan.",
+        "requiresRCA": true,
+        "refactorTd": 7,
+        "effects": {
+          "uptime": 8,
+          "trust": 10,
+          "morale": 3,
+          "budget": -30
+        },
+        "log": "Mengaktifkan adaptive liveness dan fallback verifikasi resmi untuk perangkat lawas."
+      },
+      {
+        "label": "Wajibkan Warga Verifikasi Ulang di Loket Dukcapil",
+        "hint": "Sistem aman, namun memicu antrean panjang di kantor kecamatan.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 4,
+          "trust": -10,
+          "morale": -2,
+          "budget": 0,
+          "techDebt": 2
+        },
+        "log": "Mengarahkan pengguna gagal biometrik untuk verifikasi tatap muka di Dukcapil."
+      },
+      {
+        "label": "Longgarkan Threshold Biometrik Sementara",
+        "hint": "Akses cepat terbuka, tetapi meningkatkan risiko penyalahgunaan identitas.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 6,
+          "trust": 2,
+          "morale": 0,
+          "budget": -10,
+          "techDebt": 16
+        },
+        "log": "Menurunkan ambang batas verifikasi wajah agar lebih banyak login lolos.",
+        "delayed": {
+          "daysLater": 3,
+          "title": "Temuan Keamanan Akses IKD Tidak Sah",
+          "message": "Audit keamanan menemukan celah spoofing akibat threshold biometrik dilonggarkan.",
+          "effects": {
+            "uptime": -7,
+            "trust": -12
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "gov_pdn_backup_uupdp",
+    "sector": "it_govtech",
+    "act": 2,
+    "channel": "PDN-BSSN-UUPDP",
+    "sender": "Tim Keamanan • BSSN & Komdigi",
+    "severity": "CRITICAL",
+    "title": "Uji Pemulihan Pusat Data Nasional (PDN) & Kepatuhan UU PDP",
+    "summary": "Simulasi serangan ransomware menuntut pembuktian bahwa seluruh tenant kementerian memiliki backup immutable terenkripsi di lokasi terpisah sesuai amanat UU PDP.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -30
+    },
+    "rcaResult": "85% instansi sudah memiliki snapshot harian, namun 15% layanan kritikal masih menyimpan backup pada jaringan yang sama dengan server produksi.",
+    "choices": [
+      {
+        "label": "Pisahkan Air-Gapped Immutable Backup & Uji Restore (RCA)",
+        "hint": "Memenuhi standar ketahanan siber nasional dan menutup risiko jangka panjang.",
+        "requiresRCA": true,
+        "refactorTd": 10,
+        "cancelPending": 1,
+        "effects": {
+          "uptime": 9,
+          "trust": 11,
+          "morale": 3,
+          "budget": -45
+        },
+        "log": "Menerapkan backup immutable terisolasi (air-gapped) dan menguji restore."
+      },
+      {
+        "label": "Sewa Penyimpanan Cold-Storage Pihak Ketiga Secara Kilat",
+        "hint": "Cepat patuh regulasi, biaya kontrak penyimpanan cukup besar.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 6,
+          "trust": 7,
+          "morale": 1,
+          "budget": -140,
+          "techDebt": 2
+        },
+        "log": "Mengontrak kapasitas cold-storage eksternal untuk menampung backup darurat."
+      },
+      {
+        "label": "Tanda Tangani Pernyataan Kepatuhan Administratif Dulu",
+        "hint": "Tidak ada biaya hari ini, namun fatal jika insiden nyata terjadi.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 0,
+          "trust": -4,
+          "morale": 0,
+          "budget": 0,
+          "techDebt": 20
+        },
+        "log": "Menunda pemisahan fisik jaringan backup demi mengejar tenggat dokumen.",
+        "delayed": {
+          "daysLater": 4,
+          "title": "Kegagalan Restore Saat Uji Keamanan Mendadak",
+          "message": "Simulasi lanjutan membuktikan backup yang satu jaringan ikut terkunci.",
+          "effects": {
+            "uptime": -10,
+            "trust": -14,
+            "budget": -90
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "gov_bts_satria_3t",
+    "sector": "it_govtech",
+    "act": 3,
+    "channel": "KOMDIGI-3T-VSAT",
+    "sender": "Infra 3T • BAKTI Komdigi",
+    "severity": "HIGH",
+    "title": "Degradasi Koneksi BTS 4G & Terminal SATRIA-1 di Wilayah Terpencil",
+    "summary": "Cuaca ekstrem dan gangguan catu daya surya memutus link backhaul di 180 titik BTS perbatasan, membuat layanan sekolah dan puskesmas offline.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -25
+    },
+    "rcaResult": "Baterai panel surya di 40% titik mengalami degradasi dan routing belum otomatis failover ke kapasitas cadangan SATRIA-1.",
+    "choices": [
+      {
+        "label": "Aktifkan Auto-Failover SATRIA-1 & Ganti Baterai Prioritas (RCA)",
+        "hint": "Konektivitas 3T pulih stabil dengan biaya logistik terukur.",
+        "requiresRCA": true,
+        "refactorTd": 7,
+        "effects": {
+          "uptime": 9,
+          "trust": 10,
+          "morale": 2,
+          "budget": -50
+        },
+        "log": "Mengaktifkan failover satelit dan memprioritaskan penggantian baterai titik kritis."
+      },
+      {
+        "label": "Kerahkan Helikopter & Teknisi Lapangan Serentak",
+        "hint": "Pemulihan sangat cepat, anggaran operasional melonjak tajam.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 10,
+          "trust": 9,
+          "morale": -4,
+          "budget": -165,
+          "techDebt": 0
+        },
+        "log": "Mengirimkan tim teknisi lewat jalur udara ke seluruh titik BTS terdampak."
+      },
+      {
+        "label": "Tunggu Kontrak Pemeliharaan Kuartal Berikutnya",
+        "hint": "Hemat anggaran, namun layanan publik wilayah 3T terisolasi.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": -6,
+          "trust": -11,
+          "morale": -2,
+          "budget": 0,
+          "techDebt": 10
+        },
+        "log": "Menunda perbaikan BTS wilayah 3T hingga siklus kontrak berikutnya."
+      }
+    ]
+  },
+  {
+    "id": "mrt_lrt_whoosh_intermodal",
+    "sector": "mrt_transport",
+    "act": 1,
+    "channel": "INTEGRASI-ANTARMODA",
+    "sender": "Operasi Terpadu • Hub Halim & Dukuh Atas",
+    "severity": "HIGH",
+    "title": "Ketidaksinkronan Jadwal LRT Jabodebek, Whoosh & TransJakarta",
+    "summary": "Penumpang kereta cepat yang tiba di stasiun hub tertinggal koneksi LRT terakhir 3 menit karena keterlambatan sinkronisasi jadwal dan papan informasi.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -1,
+      "budget": -20
+    },
+    "rcaResult": "API jadwal antar-operator belum real-time (masih berbasis jadwal statis PDF), sehingga holding time 4 menit tidak pernah terpicu otomatis.",
+    "choices": [
+      {
+        "label": "Hubungkan Feed GTFS Real-Time & Aturan Holding 4 Menit (RCA)",
+        "hint": "Integrasi antar-moda mulus dan kepuasan penumpang meningkat.",
+        "requiresRCA": true,
+        "refactorTd": 7,
+        "effects": {
+          "uptime": 8,
+          "trust": 10,
+          "morale": 3,
+          "budget": -30
+        },
+        "log": "Mengintegrasikan feed jadwal real-time dan aturan holding time antar-operator."
+      },
+      {
+        "label": "Tambahkan Bus Pengumpan (Feeder) Darurat di Stasiun Hub",
+        "hint": "Penumpang tetap terangkut, tapi biaya sewa armada harian tinggi.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 6,
+          "trust": 5,
+          "morale": 1,
+          "budget": -95,
+          "techDebt": 4
+        },
+        "log": "Menyiagakan armada bus feeder cadangan di stasiun transit."
+      },
+      {
+        "label": "Imbau Penumpang Membeli Tiket dengan Jeda 45 Menit",
+        "hint": "Tidak ada biaya, namun mengurangi daya tarik transportasi massal.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 2,
+          "trust": -9,
+          "morale": 0,
+          "budget": 0,
+          "techDebt": 5
+        },
+        "log": "Mengeluarkan imbauan jeda transfer lebih lama kepada penumpang."
+      }
+    ]
+  },
+  {
+    "id": "mrt_patimban_port_access",
+    "sector": "mrt_transport",
+    "act": 1,
+    "channel": "LOGISTIK-PATIMBAN",
+    "sender": "Otoritas Pelabuhan • Patimban",
+    "severity": "MEDIUM",
+    "title": "Antrean Truk Kontainer di Akses Pelabuhan Patimban & Bea Cukai",
+    "summary": "Lonjakan ekspor kendaraan dan kontainer membuat gerbang masuk pelabuhan padat sepanjang 4 km akibat pemeriksaan dokumen manual yang belum sinkron.",
+    "hasRCA": false,
+    "choices": [
+      {
+        "label": "Terapkan Slot Booking Truk & Gate Otomatis Terintegrasi",
+        "hint": "Mengurai kemacetan gerbang pelabuhan secara terstruktur.",
+        "requiresRCA": false,
+        "refactorTd": 6,
+        "effects": {
+          "uptime": 8,
+          "trust": 8,
+          "morale": 3,
+          "budget": -55
+        },
+        "log": "Mengaktifkan sistem booking slot waktu truk dan validasi dokumen pra-kedatangan."
+      },
+      {
+        "label": "Buka Jalur Darurat Bahu Jalan & Tambah Petugas Lapangan",
+        "hint": "Mengurai antrean sesaat, namun berisiko menimbulkan kemacetan baru.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 4,
+          "trust": 2,
+          "morale": -4,
+          "budget": -35,
+          "techDebt": 8
+        },
+        "log": "Membuka jalur darurat dengan pengaturan lalu lintas manual.",
+        "delayed": {
+          "daysLater": 3,
+          "title": "Kerusakan Bahu Jalan Akses Pelabuhan",
+          "message": "Beban truk kontainer merusak bahu jalan yang tidak dirancang untuk muatan berat.",
+          "effects": {
+            "uptime": -6,
+            "budget": -65
+          }
+        }
+      },
+      {
+        "label": "Batasi Jam Masuk Kontainer Hanya Malam Hari",
+        "hint": "Siang hari lancar, namun jadwal kapal ekspor terancam terlambat.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 3,
+          "trust": -7,
+          "morale": 1,
+          "budget": 0,
+          "techDebt": 3
+        },
+        "log": "Membatasi akses truk kontainer hanya pada jam non-sibuk."
+      }
+    ]
+  },
+  {
+    "id": "mrt_phase2a_heritage",
+    "sector": "mrt_transport",
+    "act": 2,
+    "channel": "FASE-2A-KOTA-TUA",
+    "sender": "Tim Struktur & Cagar Budaya • Jakarta",
+    "severity": "CRITICAL",
+    "title": "Proteksi Bangunan Cagar Budaya Saat TBM Melintas Koridor Kota Tua",
+    "summary": "Mesin bor terowongan (TBM) mendekati kawasan bersejarah; sensor getaran mencatat kenaikan mikrotremor mendekati ambang batas bangunan cagar budaya.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -30
+    },
+    "rcaResult": "Penyesuaian tekanan muka tanah (earth pressure balance) dan grouting kompensasi di bawah fondasi tua mampu meredam getaran hingga 60%.",
+    "choices": [
+      {
+        "label": "Terapkan Compensation Grouting & Turunkan Kecepatan TBM (RCA)",
+        "hint": "Cagar budaya terlindungi penuh dan proyek tetap berjalan aman.",
+        "requiresRCA": true,
+        "refactorTd": 8,
+        "effects": {
+          "uptime": 9,
+          "trust": 11,
+          "morale": 3,
+          "budget": -50
+        },
+        "log": "Menjalankan grouting kompensasi dan pengaturan tekanan TBM berbasis sensor."
+      },
+      {
+        "label": "Pasang Perkuatan Struktur Eksternal Menyeluruh di Semua Gedung",
+        "hint": "Sangat aman, namun memakan biaya dan waktu izin yang panjang.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 7,
+          "trust": 7,
+          "morale": -2,
+          "budget": -155,
+          "techDebt": 2
+        },
+        "log": "Memasang perkuatan baja eksternal pada bangunan sepanjang koridor."
+      },
+      {
+        "label": "Pertahankan Kecepatan TBM Penuh Demi Kejar Target Tanggal",
+        "hint": "Berisiko merusak bangunan bersejarah dan memicu penghentian paksa.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 2,
+          "trust": -5,
+          "morale": -4,
+          "budget": 0,
+          "techDebt": 18
+        },
+        "log": "Mempertahankan laju pengeboran TBM tanpa penyesuaian tekanan.",
+        "delayed": {
+          "daysLater": 3,
+          "title": "Retakan Dinding Cagar Budaya & Moratorium",
+          "message": "Muncul retakan rambut pada gedung bersejarah; tim cagar budaya memerintahkan penghentian sementara.",
+          "effects": {
+            "uptime": -11,
+            "trust": -14,
+            "budget": -95
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "mrt_mudik_nataru_surge",
+    "sector": "mrt_transport",
+    "act": 3,
+    "channel": "POSKO-MUDIK-KEMENHUB",
+    "sender": "Posko Angkutan Nasional • Kemenhub",
+    "severity": "CRITICAL",
+    "title": "Puncak Arus Mudik & Libur Nasional: Lonjakan Penumpang 220%",
+    "summary": "Seluruh koridor transit, stasiun hub, dan terminal mengalami lonjakan penumpang ekstrem selama 5 hari berturut-turut.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -25
+    },
+    "rcaResult": "Pola kepadatan hanya memuncak pada 2 jendela waktu (07.00–10.00 dan 16.00–20.00); pengaktifan kereta tambahan (loop-line) di jam tersebut sudah mencukupi.",
+    "choices": [
+      {
+        "label": "Aktifkan Loop-Line Jam Sibuk & Dashboard Kepadatan Live (RCA)",
+        "hint": "Efisien, aman, dan menghindari kelelahan masinis.",
+        "requiresRCA": true,
+        "cancelPending": 1,
+        "effects": {
+          "uptime": 11,
+          "trust": 11,
+          "morale": 4,
+          "budget": -35,
+          "techDebt": -5
+        },
+        "log": "Mengoperasikan kereta loop-line khusus jam puncak berdasarkan data kepadatan."
+      },
+      {
+        "label": "Operasikan Seluruh Armada 24 Jam Penuh",
+        "hint": "Menampung semua penumpang, tapi menguras anggaran dan stamina kru.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 8,
+          "trust": 9,
+          "morale": -10,
+          "budget": -160,
+          "techDebt": 5
+        },
+        "log": "Mengaktifkan operasi 24 jam penuh selama puncak arus mudik."
+      },
+      {
+        "label": "Biarkan Jadwal Reguler Berjalan Seperti Hari Biasa",
+        "hint": "Penumpang membeludak di peron dan membahayakan keselamatan.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": -7,
+          "trust": -11,
+          "morale": -3,
+          "budget": 0,
+          "techDebt": 8
+        },
+        "log": "Tidak menambah frekuensi perjalanan saat puncak arus mudik."
+      }
+    ]
+  },
+  {
+    "id": "konst_trans_sumatera_tol",
+    "sector": "konstruksi_pupr",
+    "act": 1,
+    "channel": "TOL-TRANS-SUMATERA",
+    "sender": "Project Director • Koridor Sumatera",
+    "severity": "HIGH",
+    "title": "Segmen Rawa Gambut Jalan Tol Memerlukan Perbaikan Tanah Ekstra",
+    "summary": "Ruas sepanjang 6 km melintasi lahan gambut dalam dengan kadar air tinggi yang tidak cukup ditangani dengan timbunan biasa.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -25
+    },
+    "rcaResult": "Kombinasi Prefabricated Vertical Drain (PVD) dan geotekstil bertulang mampu mempercepat konsolidasi tanah dalam 45 hari dengan biaya lebih hemat dari pile-slab penuh.",
+    "choices": [
+      {
+        "label": "Terapkan PVD & Geotekstil Bertulang Terukur (RCA)",
+        "hint": "Konstruksi jalan tol stabil tanpa membengkakkan anggaran.",
+        "requiresRCA": true,
+        "refactorTd": 7,
+        "effects": {
+          "uptime": 9,
+          "trust": 8,
+          "morale": 2,
+          "budget": -50
+        },
+        "log": "Menerapkan metode PVD dan geotekstil pada segmen gambut."
+      },
+      {
+        "label": "Bangun Struktur Pile-Slab Beton di Seluruh 6 Km",
+        "hint": "Kualitas paling kokoh, namun menyedot anggaran sangat besar.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 10,
+          "trust": 7,
+          "morale": 0,
+          "budget": -180,
+          "techDebt": 0
+        },
+        "log": "Mengubah segmen rawa menjadi struktur elevated pile-slab."
+      },
+      {
+        "label": "Timbun Tanah Langsung & Padatkan Berlapis",
+        "hint": "Murah dan cepat di awal, tapi jalan berisiko bergelombang setelah dibuka.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 2,
+          "trust": 1,
+          "morale": -2,
+          "budget": -20,
+          "techDebt": 18
+        },
+        "log": "Melakukan penimbunan tanah konvensional di atas lahan gambut.",
+        "delayed": {
+          "daysLater": 4,
+          "title": "Amblesan Badan Jalan Tol di Segmen Gambut",
+          "message": "Badan jalan mengalami penurunan 25 cm setelah hujan deras dan wajib dibongkar ulang.",
+          "effects": {
+            "uptime": -11,
+            "trust": -10,
+            "budget": -105
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "konst_ikn_basic_infra",
+    "sector": "konstruksi_pupr",
+    "act": 2,
+    "channel": "KIPP-IKN-OIKN",
+    "sender": "Satgas Infrastruktur • OIKN & PU",
+    "severity": "CRITICAL",
+    "title": "Benturan Jadwal Multi-Kontraktor di Terowongan Utilitas (MUT) IKN",
+    "summary": "Lima kontraktor paket berbeda (jalan, air minum, listrik, fiber optik, drainase) berebut akses galian di koridor inti pemerintahan pada minggu yang sama.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -25
+    },
+    "rcaResult": "Belum ada master-sequence harian berbasis BIM 4D di zona persimpangan utama; penjadwalan ulang 3 hari per zona mengurai seluruh benturan.",
+    "choices": [
+      {
+        "label": "Terapkan Master-Sequence BIM 4D & Zona Bergilir (RCA)",
+        "hint": "Seluruh paket berjalan harmonis tanpa saling membongkar galian.",
+        "requiresRCA": true,
+        "refactorTd": 10,
+        "cancelPending": 1,
+        "effects": {
+          "uptime": 10,
+          "trust": 10,
+          "morale": 5,
+          "budget": -30
+        },
+        "log": "Menyatukan jadwal 5 kontraktor lewat koordinasi zona BIM 4D."
+      },
+      {
+        "label": "Perintahkan Semua Kontraktor Kerja Paralel 24 Jam",
+        "hint": "Progres cepat, namun rawan tabrakan alat dan kerusakan utilitas terpasang.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 3,
+          "trust": 3,
+          "morale": -10,
+          "budget": -45,
+          "techDebt": 16
+        },
+        "log": "Membiarkan seluruh paket bekerja bersamaan dengan sistem 3 shift.",
+        "delayed": {
+          "daysLater": 3,
+          "title": "Kabel Terpasang Terputus Galian Kontraktor Lain",
+          "message": "Ekskavator paket jalan memutus saluran pipa utilitas yang baru selesai dipasang kemarin.",
+          "effects": {
+            "uptime": -9,
+            "trust": -8,
+            "budget": -85
+          }
+        }
+      },
+      {
+        "label": "Tahan 3 Paket Pekerjaan Hingga Paket Jalan Selesai Total",
+        "hint": "Aman dari benturan, tapi progres utilitas tertinggal jauh.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 4,
+          "trust": -8,
+          "morale": -2,
+          "budget": -20,
+          "techDebt": 4
+        },
+        "log": "Menunda mobilisasi paket utilitas sampai pekerjaan jalan rampung."
+      }
+    ]
+  },
+  {
+    "id": "konst_dam_spillway_rain",
+    "sector": "konstruksi_pupr",
+    "act": 2,
+    "channel": "BENDUNGAN-PSN",
+    "sender": "Balai Wilayah Sungai • PU",
+    "severity": "HIGH",
+    "title": "Debit Banjir Rencana Melonjak Saat Pengisian Awal (Impounding) Bendungan",
+    "summary": "Hujan di hulu daerah aliran sungai menaikkan muka air waduk lebih cepat dari kurva rencana saat pintu pelimpah (spillway) masih dalam tahap penyetelan akhir.",
+    "hasRCA": false,
+    "choices": [
+      {
+        "label": "Aktifkan Terowongan Pengelak & Peringatan Dini Hilir Terpadu",
+        "hint": "Mengendalikan elevasi air dengan aman dan melindungi warga hilir.",
+        "requiresRCA": false,
+        "cancelPending": 1,
+        "effects": {
+          "uptime": 8,
+          "trust": 10,
+          "morale": 3,
+          "budget": -55,
+          "techDebt": -4
+        },
+        "log": "Membuka terowongan pengelak terkendali disertai koordinasi BPBD hilir."
+      },
+      {
+        "label": "Percepat Penyetelan Pintu Spillway dengan Lembur Penuh",
+        "hint": "Mengejar fungsi spillway utama, namun tim lapangan kelelahan.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 7,
+          "trust": 5,
+          "morale": -8,
+          "budget": -75,
+          "techDebt": 5
+        },
+        "log": "Mempercepat instalasi hidromekanikal pintu spillway secara nonstop."
+      },
+      {
+        "label": "Tahan Air di Hulu Tanpa Membuka Pengelak",
+        "hint": "Risiko overtopping tubuh bendungan sangat berbahaya.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": -8,
+          "trust": -12,
+          "morale": -6,
+          "budget": 0,
+          "techDebt": 14
+        },
+        "log": "Menahan debit hulu tanpa pelepasan terkendali."
+      }
+    ]
+  },
+  {
+    "id": "konst_ebt_plts_grid",
+    "sector": "konstruksi_pupr",
+    "act": 3,
+    "channel": "TRANSISI-ENERGI-PLN",
+    "sender": "Grid Engineering • ESDM & PLN",
+    "severity": "HIGH",
+    "title": "Integrasi PLTS Skala Besar ke Gardu Induk Mengalami Fluktuasi Frekuensi",
+    "summary": "Awan tebal mendadak menurunkan output pembangkit surya sebesar 40% dalam 2 menit, menguji kestabilan frekuensi jaringan transmisi regional.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -25
+    },
+    "rcaResult": "Pengaturan Battery Energy Storage System (BESS) mode grid-forming mampu meredam fluktuasi awan tanpa memicu pelepasan beban.",
+    "choices": [
+      {
+        "label": "Aktifkan BESS Grid-Forming & Kontrol Ramp-Rate (RCA)",
+        "hint": "Transisi energi bersih tetap andal menjaga kestabilan listrik.",
+        "requiresRCA": true,
+        "refactorTd": 8,
+        "effects": {
+          "uptime": 10,
+          "trust": 10,
+          "morale": 3,
+          "budget": -40
+        },
+        "log": "Mengkalibrasi BESS grid-forming dan pembatas ramp-rate inverter."
+      },
+      {
+        "label": "Nyalakan Pembangkit Peaker Diesel Cadangan 24 Jam",
+        "hint": "Listrik stabil instan, tapi biaya BBM mahal dan emisi naik.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 7,
+          "trust": 3,
+          "morale": 0,
+          "budget": -135,
+          "techDebt": 6
+        },
+        "log": "Mengoperasikan pembangkit diesel cadangan sebagai penyeimbang beban."
+      },
+      {
+        "label": "Batasi Penyaluran PLTS Maksimal 30% Kapasitas",
+        "hint": "Jaringan aman, namun target bauran EBT tidak tercapai.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 5,
+          "trust": -8,
+          "morale": 1,
+          "budget": 0,
+          "techDebt": 4
+        },
+        "log": "Melakukan curtailment daya PLTS demi menjaga frekuensi jaringan."
+      }
+    ]
+  },
+  {
+    "id": "kem_mbg_sipgn_supply",
+    "sector": "kementerian_publik",
+    "act": 1,
+    "channel": "MBG-SIPGN-BGN",
+    "sender": "Operasional Wilayah • Badan Gizi Nasional",
+    "severity": "CRITICAL",
+    "title": "MBG (SIPGN): Rantai Pasok Bahan Segar & Standar Higienitas Dapur SPPG",
+    "summary": "Memasuki perluasan ribuan sekolah, pasokan telur dan sayur segar di beberapa kabupaten tersendat sementara pengawas menemukan perbedaan standar pencatatan suhu simpan di dapur mitra.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -25
+    },
+    "rcaResult": "Keterlambatan terjadi karena agregasi koperasi tani lokal belum terhubung ke jadwal menu mingguan dan checklist digital suhu dapur belum wajib sebelum distribusi.",
+    "choices": [
+      {
+        "label": "Kunci Jadwal Menu Mingguan Koperasi & Checklist Higienitas Wajib (RCA)",
+        "hint": "Pasokan lokal stabil, gizi terjaga, dan risiko keracunan pangan ditekan.",
+        "requiresRCA": true,
+        "refactorTd": 8,
+        "cancelPending": 1,
+        "effects": {
+          "uptime": 10,
+          "trust": 11,
+          "morale": 4,
+          "budget": -40
+        },
+        "log": "Menyelaraskan kontrak koperasi pangan lokal dan mewajibkan checklist higienitas SPPG."
+      },
+      {
+        "label": "Sentralisasi Pengadaan Dari Distributor Nasional Besar",
+        "hint": "Pasokan cepat aman, tapi biaya logistik naik dan UMKM lokal tersisih.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 7,
+          "trust": 3,
+          "morale": -2,
+          "budget": -145,
+          "techDebt": 4
+        },
+        "log": "Mengalihkan pengadaan ke distributor besar demi mengejar ketepatan kirim."
+      },
+      {
+        "label": "Ganti Menu Segar dengan Makanan Kemasan Kering Sementara",
+        "hint": "Praktis dan tahan lama, namun dikritik tidak memenuhi standar gizi segar.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 4,
+          "trust": -12,
+          "morale": 0,
+          "budget": -15,
+          "techDebt": 10
+        },
+        "log": "Mengganti menu segar dengan paket kemasan kering sementara."
+      }
+    ]
+  },
+  {
+    "id": "kem_satusehat_coldchain",
+    "sector": "kementerian_publik",
+    "act": 1,
+    "channel": "SATUSEHAT-KEMENKES",
+    "sender": "Pusdatin & Farmalkes • Kemenkes",
+    "severity": "HIGH",
+    "title": "SATUSEHAT & Pemeriksaan Kesehatan Gratis: Sinkronisasi Puskesmas Daerah",
+    "summary": "Ratusan puskesmas di daerah terpencil masih mengunggah data rekam medis secara batch mingguan, sementara sensor suhu kulkas vaksin (cold chain) melaporkan fluktuasi listrik.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -1,
+      "budget": -20
+    },
+    "rcaResult": "Aplikasi puskesmas sebenarnya mendukung mode offline-first, hanya token sinkronisasi yang kedaluwarsa tiap 24 jam tanpa refresh otomatis.",
+    "choices": [
+      {
+        "label": "Perbaiki Auto-Refresh Token Offline & Alert Suhu Cold Chain (RCA)",
+        "hint": "Data klinis tersinkron mulus dan keamanan vaksin terjamin.",
+        "requiresRCA": true,
+        "refactorTd": 7,
+        "effects": {
+          "uptime": 9,
+          "trust": 9,
+          "morale": 3,
+          "budget": -30
+        },
+        "log": "Mengaktifkan auto-refresh token offline-first dan alarm suhu cold chain."
+      },
+      {
+        "label": "Kirim Genset Mini & Modem Satelit ke Puskesmas Terdampak",
+        "hint": "Fisik terjamin, namun membutuhkan anggaran pengadaan besar.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 7,
+          "trust": 7,
+          "morale": 2,
+          "budget": -135,
+          "techDebt": 2
+        },
+        "log": "Menyalurkan paket genset cadangan dan modem ke puskesmas prioritas."
+      },
+      {
+        "label": "Kembali ke Pencatatan Buku Register Kertas Sementara",
+        "hint": "Layanan tetap jalan, tapi data nasional tertinggal dan butuh input ulang.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 2,
+          "trust": -7,
+          "morale": -5,
+          "budget": 0,
+          "techDebt": 12
+        },
+        "log": "Mengizinkan pencatatan manual sementara di puskesmas terdampak."
+      }
+    ]
+  },
+  {
+    "id": "kem_ppdb_spmb_surge",
+    "sector": "kementerian_publik",
+    "act": 2,
+    "channel": "SPMB-KEMENDIKDASMEN",
+    "sender": "Panitia Penerimaan Nasional • Kemendikdasmen",
+    "severity": "CRITICAL",
+    "title": "Pendaftaran Sekolah Nasional (SPMB): Lonjakan Akses & Sengketa Domisili",
+    "summary": "Hari pertama pendaftaran sekolah negeri serentak dibanjiri jutaan orang tua, memicu antrean verifikasi titik koordinat rumah dan protes kuota jalur domisili.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -25
+    },
+    "rcaResult": "Validasi jarak koordinat memukul API peta eksternal tanpa cache per kelurahan, sehingga kuota API langsung habis.",
+    "choices": [
+      {
+        "label": "Cache Matriks Jarak Sekolah-Kelurahan & Buka Kanal Pengaduan (RCA)",
+        "hint": "Portal kembali responsif dan sengketa domisili tertangani transparan.",
+        "requiresRCA": true,
+        "refactorTd": 9,
+        "cancelPending": 1,
+        "effects": {
+          "uptime": 10,
+          "trust": 10,
+          "morale": 3,
+          "budget": -30
+        },
+        "log": "Mengaktifkan cache jarak wilayah dan posko verifikasi sengketa domisili."
+      },
+      {
+        "label": "Tutup Portal Nasional & Alihkan ke Pendaftaran Langsung di Sekolah",
+        "hint": "Mengurangi beban server, tapi memicu kerumunan fisik di sekolah.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 4,
+          "trust": -11,
+          "morale": -7,
+          "budget": -20,
+          "techDebt": 8
+        },
+        "log": "Mengembalikan proses pendaftaran ke loket fisik masing-masing sekolah."
+      },
+      {
+        "label": "Perpanjang Jam Pendaftaran Hingga Tengah Malam dengan Antrean",
+        "hint": "Server bertahan, namun orang tua mengeluhkan ketidakpastian.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 6,
+          "trust": -4,
+          "morale": -2,
+          "budget": -25,
+          "techDebt": 4
+        },
+        "log": "Membuka antrean pendaftaran bertahap hingga larut malam."
+      }
+    ]
+  },
+  {
+    "id": "kem_pangan_bulog_bapanas",
+    "sector": "kementerian_publik",
+    "act": 2,
+    "channel": "PANGAN-BAPANAS-KEMENTAN",
+    "sender": "Satgas Pangan • Kementan & Bapanas",
+    "severity": "HIGH",
+    "title": "Disparitas Harga Beras & Keterlambatan Penyaluran Pupuk Subsidi",
+    "summary": "Menjelang musim tanam, distribusi pupuk subsidi di 6 sentra produksi tertahan sinkronisasi kartu tani sementara harga pangan di wilayah non-sentra mulai merangkak naik.",
+    "hasRCA": false,
+    "choices": [
+      {
+        "label": "Gunakan Verifikasi KTP Terpadu untuk Tebus Pupuk & Operasi Pasar",
+        "hint": "Petani langsung terlayani dan harga pangan terkendali.",
+        "requiresRCA": false,
+        "refactorTd": 6,
+        "effects": {
+          "uptime": 8,
+          "trust": 11,
+          "morale": 4,
+          "budget": -75
+        },
+        "log": "Mempermudah penebusan pupuk via verifikasi KTP dan menggelar operasi pasar."
+      },
+      {
+        "label": "Impor Cadangan Beras Darurat Skala Besar",
+        "hint": "Stok cepat aman, tetapi memicu polemik dengan asosiasi petani.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 6,
+          "trust": -6,
+          "morale": 0,
+          "budget": -150,
+          "techDebt": 4
+        },
+        "log": "Mendatangkan cadangan beras tambahan untuk meredam gejolak harga."
+      },
+      {
+        "label": "Pertahankan Aturan Kartu Tani Ketat Tanpa Pengecualian",
+        "hint": "Administrasi rapi, namun masa tanam petani terancam mundur.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": -3,
+          "trust": -9,
+          "morale": -5,
+          "budget": 0,
+          "techDebt": 6
+        },
+        "log": "Menolak kelonggaran prosedur penyaluran pupuk subsidi.",
+        "delayed": {
+          "daysLater": 3,
+          "title": "Penurunan Luas Tanam & Kenaikan Harga Pangan",
+          "message": "Keterlambatan pupuk mengurangi proyeksi panen dan memicu sorotan inflasi pangan.",
+          "effects": {
+            "uptime": -7,
+            "trust": -9
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "kem_ikn_asn_relocation",
+    "sector": "kementerian_publik",
+    "act": 3,
+    "channel": "ASN-IKN-PANRB",
+    "sender": "Tim Pemindahan ASN • KemenPANRB & OIKN",
+    "severity": "HIGH",
+    "title": "Gelombang Pertama Pemindahan ASN ke IKN: Kesiapan Hunian & Layanan",
+    "summary": "Ribuan ASN lintas kementerian bersiap menempati tower hunian dan perkantoran terpadu; perlu kepastian kesiapan air bersih, transportasi internal, sekolah anak, dan jaringan kerja.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -1,
+      "budget": -20
+    },
+    "rcaResult": "70% tower sudah siap huni penuh, sementara 30% masih menyelesaikan uji fungsi air bersih & shuttle bus listrik.",
+    "choices": [
+      {
+        "label": "Terapkan Pemindahan Bertahap Berbasis Kesiapan Tower (RCA)",
+        "hint": "Transisi berjalan nyaman, moral ASN terjaga, dan layanan publik tetap jalan.",
+        "requiresRCA": true,
+        "cancelPending": true,
+        "effects": {
+          "uptime": 10,
+          "trust": 10,
+          "morale": 9,
+          "budget": -35,
+          "techDebt": -6
+        },
+        "log": "Menjadwalkan pemindahan ASN bertahap sesuai sertifikasi layak huni tiap tower."
+      },
+      {
+        "label": "Berangkatkan Semua Gelombang Pertama Serentak",
+        "hint": "Target tanggal tercapai, tapi risiko keluhan fasilitas tinggi.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": -3,
+          "trust": 4,
+          "morale": -12,
+          "budget": -45,
+          "techDebt": 12
+        },
+        "log": "Tetap memberangkatkan seluruh ASN gelombang pertama sesuai jadwal awal.",
+        "delayed": {
+          "daysLater": 2,
+          "title": "Keluhan Fasilitas Hunian & Antrean Shuttle",
+          "message": "Kendala air bersih dan transportasi internal memicu keluhan terbuka pegawai.",
+          "effects": {
+            "trust": -8,
+            "morale": -8
+          }
+        }
+      },
+      {
+        "label": "Tunda Total Pemindahan Selama 6 Bulan",
+        "hint": "Fasilitas matang, namun menurunkan kepercayaan atas target nasional.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 4,
+          "trust": -12,
+          "morale": 4,
+          "budget": -20,
+          "techDebt": 0
+        },
+        "log": "Menunda seluruh jadwal pemindahan ASN lintas kementerian."
+      }
+    ]
   }
 ]
