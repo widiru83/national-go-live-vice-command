@@ -61,6 +61,14 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <select id="sector-select" aria-label="Pilih Sektor Proyek"
+          class="bg-[#120624] border border-vice-cyan/40 rounded-xl px-2.5 py-1.5 text-xs font-mono font-semibold text-vice-cyan focus:outline-none focus:border-vice-magenta cursor-pointer">
+          <option value="it_govtech">💻 GovTech / IT Nasional</option>
+          <option value="mrt_transport">🚇 MRT &amp; Transportasi</option>
+          <option value="konstruksi_pupr">🏗️ Konstruksi &amp; PSN</option>
+          <option value="kementerian_publik">🏛️ Program Kementerian</option>
+        </select>
+
         <div class="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-1.5">
           <span class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Hari</span>
           <span class="text-sm font-mono font-bold text-white" id="day-counter">1 / 30</span>
@@ -132,7 +140,7 @@
 
           <div class="grid grid-cols-2 gap-3">
             <div class="bg-black/40 border border-white/10 rounded-xl p-3">
-              <div class="text-[11px] font-mono text-slate-400">Technical Debt</div>
+              <div class="text-[11px] font-mono text-slate-400" id="diag-debt-title">Technical Debt</div>
               <div class="mt-1 flex items-baseline justify-between">
                 <span class="text-lg font-mono font-bold text-vice-coral" id="diag-tech-debt">10%</span>
                 <span class="text-[10px] font-mono font-bold" id="diag-debt-label">LOW</span>
@@ -143,7 +151,7 @@
             </div>
 
             <div class="bg-black/40 border border-white/10 rounded-xl p-3">
-              <div class="text-[11px] font-mono text-slate-400">Error Rate (Est.)</div>
+              <div class="text-[11px] font-mono text-slate-400" id="diag-error-title">Error Rate (Est.)</div>
               <div class="mt-1 flex items-baseline justify-between">
                 <span class="text-lg font-mono font-bold text-vice-cyan" id="diag-error-rate">0.4%</span>
                 <span class="text-[10px] font-mono font-bold" id="diag-error-label">NORMAL</span>

@@ -8,22 +8,41 @@ import {
   createInitialState,
   getActLabel,
   getNearestPendingSummary,
+  getSectorConfig,
   loadSavedState,
   persistState,
   pickScenarioForDay,
   runRcaAction
 } from "./engine.js";
 
-const SCENARIOS_VERSION = "1.0.0";
+const SCENARIOS_VERSION = "1.1.0";
+const ACTIVE_SECTOR_KEY = "vice_command_active_sector_v1";
 
 let scenarios = [];
 let state = null;
 
+function getActiveSector() {
+  try {
+    return localStorage.getItem(ACTIVE_SECTOR_KEY) || BALANCE.DEFAULT_SECTOR;
+  } catch {
+    return BALANCE.DEFAULT_SECTOR;
+  }
+}
+
+function setActiveSector(sectorId) {
+  try {
+    localStorage.setItem(ACTIVE_SECTOR_KEY, sectorId);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 function getCurrentScenario() {
   if (!scenarios.length) return null;
-  const found = scenarios.find(s => s.id === state.currentScenarioId);
+  const sector = state?.sector || BALANCE.DEFAULT_SECTOR;
+  const found = scenarios.find(s => s.id === state.currentScenarioId && (s.sector || BALANCE.DEFAULT_SECTOR) === sector);
   if (found) return found;
-  const picked = pickScenarioForDay(state.day, scenarios, state.recentScenarioIds);
+  const picked = pickScenarioForDay(state.day, scenarios, state.recentScenarioIds, sector);
   if (picked) state.currentScenarioId = picked.id;
   return picked;
 }
@@ -37,8 +56,14 @@ function getStatusColor(val) {
 function render() {
   if (!state) return;
 
+  const sectorCfg = getSectorConfig(state.sector);
+  const sectorSelect = document.getElementById("sector-select");
+  if (sectorSelect && sectorSelect.value !== sectorCfg.id) {
+    sectorSelect.value = sectorCfg.id;
+  }
+
   document.getElementById("day-counter").textContent = `${state.day} / ${BALANCE.MAX_DAYS}`;
-  document.getElementById("act-label").textContent = getActLabel(state.day);
+  document.getElementById("act-label").textContent = `${sectorCfg.badge} · ${getActLabel(state.day)}`;
 
   const budgetPct = Math.round((state.metrics.budget / BALANCE.MAX_BUDGET) * 100);
   const minMetric = Math.min(state.metrics.uptime, state.metrics.trust, state.metrics.morale, budgetPct);
@@ -60,10 +85,10 @@ function render() {
   }
 
   const cards = [
-    { key: "uptime", label: "System Uptime & Integrity", icon: "⚡", valText: `${state.metrics.uptime}%`, pct: state.metrics.uptime, deltaFmt: d => `${d > 0 ? "+" : ""}${d}%` },
-    { key: "trust", label: "Stakeholder & Political Trust", icon: "🏛", valText: `${state.metrics.trust}%`, pct: state.metrics.trust, deltaFmt: d => `${d > 0 ? "+" : ""}${d}%` },
-    { key: "morale", label: "Team Morale & Burnout", icon: "👥", valText: `${state.metrics.morale}%`, pct: state.metrics.morale, deltaFmt: d => `${d > 0 ? "+" : ""}${d}%` },
-    { key: "budget", label: "Budget & Runway", icon: "💰", valText: `Rp ${state.metrics.budget} Jt`, pct: budgetPct, deltaFmt: d => `${d > 0 ? "+" : ""}Rp ${d} Jt` }
+    { key: "uptime", label: sectorCfg.labels.uptime, icon: "⚡", valText: `${state.metrics.uptime}%`, pct: state.metrics.uptime, deltaFmt: d => `${d > 0 ? "+" : ""}${d}%` },
+    { key: "trust", label: sectorCfg.labels.trust, icon: "🏛", valText: `${state.metrics.trust}%`, pct: state.metrics.trust, deltaFmt: d => `${d > 0 ? "+" : ""}${d}%` },
+    { key: "morale", label: sectorCfg.labels.morale, icon: "👥", valText: `${state.metrics.morale}%`, pct: state.metrics.morale, deltaFmt: d => `${d > 0 ? "+" : ""}${d}%` },
+    { key: "budget", label: sectorCfg.labels.budget, icon: "💰", valText: `Rp ${state.metrics.budget} Jt`, pct: budgetPct, deltaFmt: d => `${d > 0 ? "+" : ""}Rp ${d} Jt` }
   ];
 
   document.getElementById("metrics-grid").innerHTML = cards.map(c => {
@@ -97,6 +122,8 @@ function render() {
     alertBanner.classList.add("hidden");
   }
 
+  document.getElementById("diag-debt-title").textContent = sectorCfg.labels.debt;
+  document.getElementById("diag-error-title").textContent = sectorCfg.labels.error;
   document.getElementById("diag-tech-debt").textContent = `${state.techDebt}%`;
   document.getElementById("diag-debt-bar").style.width = `${state.techDebt}%`;
   const debtLabel = document.getElementById("diag-debt-label");
@@ -201,7 +228,8 @@ function renderIncidentCard() {
       badges.push('<span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-vice-cyan/20 border border-vice-cyan/50 text-vice-cyan shrink-0">SOLUSI RCA</span>');
     }
     if (choice.refactorTd) {
-      badges.push('<span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 shrink-0">REFACTOR TD</span>');
+      const refactorLbl = getSectorConfig(state.sector).labels.refactorLabel;
+      badges.push(`<span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 shrink-0">${refactorLbl}</span>`);
     }
     if (choice.cancelPending) {
       badges.push('<span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-vice-amber/20 border border-vice-amber/50 text-vice-amber shrink-0">NETRALISIR TUNDA</span>');
@@ -331,15 +359,27 @@ function closeResetModal() {
 }
 
 function confirmReset() {
-  clearSavedState();
-  state = createInitialState(scenarios);
+  const sector = state?.sector || getActiveSector();
+  clearSavedState(sector);
+  state = createInitialState(scenarios, sector);
   persistState(state);
   closeResetModal();
   SFX.incidentPing();
   render();
 }
 
+function handleSectorChange(newSector) {
+  setActiveSector(newSector);
+  state = loadSavedState(scenarios, newSector);
+  persistState(state);
+  SFX.incidentPing();
+  render();
+}
+
 function wireEvents() {
+  document.getElementById("sector-select")?.addEventListener("change", event => {
+    handleSectorChange(event.target.value);
+  });
   document.getElementById("audio-toggle-btn").addEventListener("click", () => {
     const enabled = toggleAudioEnabled();
     document.getElementById("audio-icon").textContent = enabled ? "🔊" : "🔇";
@@ -373,7 +413,7 @@ async function init() {
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     scenarios = await res.json();
-    state = loadSavedState(scenarios);
+    state = loadSavedState(scenarios, getActiveSector());
     persistState(state);
     render();
   } catch (err) {

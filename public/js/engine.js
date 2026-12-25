@@ -25,15 +25,29 @@ export function getActLabel(day) {
   return BALANCE.ACTS[act]?.name || `Act ${act}`;
 }
 
+export function getSectorConfig(sectorId) {
+  return BALANCE.SECTORS[sectorId] || BALANCE.SECTORS[BALANCE.DEFAULT_SECTOR];
+}
+
+export function getStorageKey(sectorId) {
+  if (!sectorId || sectorId === BALANCE.DEFAULT_SECTOR) {
+    return BALANCE.STORAGE_KEY;
+  }
+  return `${BALANCE.STORAGE_KEY}_${sectorId}`;
+}
+
 /**
- * Select a scenario matching the current Act while avoiding consecutive repeats.
+ * Select a scenario matching the current sector and Act while avoiding consecutive repeats.
  */
-export function pickScenarioForDay(day, scenarios, recentScenarioIds = []) {
+export function pickScenarioForDay(day, scenarios, recentScenarioIds = [], sector = BALANCE.DEFAULT_SECTOR) {
   if (!Array.isArray(scenarios) || scenarios.length === 0) return null;
 
+  const sectorPool = scenarios.filter(s => (s.sector || BALANCE.DEFAULT_SECTOR) === sector);
+  const basePool = sectorPool.length > 0 ? sectorPool : scenarios;
+
   const act = getActForDay(day);
-  const actPool = scenarios.filter(s => s.act === act);
-  const pool = actPool.length > 0 ? actPool : scenarios;
+  const actPool = basePool.filter(s => s.act === act);
+  const pool = actPool.length > 0 ? actPool : basePool;
 
   const lastId = recentScenarioIds.length > 0 ? recentScenarioIds[recentScenarioIds.length - 1] : null;
   const recentSet = new Set(recentScenarioIds.slice(-4));
@@ -48,9 +62,11 @@ export function pickScenarioForDay(day, scenarios, recentScenarioIds = []) {
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
 
-export function createInitialState(scenarios = []) {
-  const firstScenario = pickScenarioForDay(1, scenarios, []);
+export function createInitialState(scenarios = [], sector = BALANCE.DEFAULT_SECTOR) {
+  const sectorCfg = getSectorConfig(sector);
+  const firstScenario = pickScenarioForDay(1, scenarios, [], sectorCfg.id);
   return {
+    sector: sectorCfg.id,
     day: 1,
     metrics: cloneState(BALANCE.INITIAL_METRICS),
     lastDelta: { uptime: 0, trust: 0, morale: 0, budget: 0 },
@@ -71,7 +87,7 @@ export function createInitialState(scenarios = []) {
       {
         day: 1,
         type: "info",
-        text: "VICE COMMAND aktif. Fase stabilisasi sistem nasional 30 hari resmi dimulai."
+        text: `VICE COMMAND [${sectorCfg.badge}] aktif. Simulasi krisis 30 hari resmi dimulai.`
       }
     ],
     lastDelayedAlert: null,
@@ -81,12 +97,14 @@ export function createInitialState(scenarios = []) {
   };
 }
 
-export function loadSavedState(scenarios = []) {
+export function loadSavedState(scenarios = [], sector = BALANCE.DEFAULT_SECTOR) {
+  const key = getStorageKey(sector);
   try {
-    const raw = localStorage.getItem(BALANCE.STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === "object" && parsed.metrics) {
+        parsed.sector = parsed.sector || sector;
         if (!Array.isArray(parsed.pendingEffects)) {
           parsed.pendingEffects = Array.isArray(parsed.delayedQueue) ? parsed.delayedQueue : [];
         }
@@ -94,7 +112,7 @@ export function loadSavedState(scenarios = []) {
           parsed.recentScenarioIds = parsed.currentScenarioId ? [parsed.currentScenarioId] : [];
         }
         if (!parsed.currentScenarioId && scenarios.length > 0) {
-          const picked = pickScenarioForDay(parsed.day || 1, scenarios, parsed.recentScenarioIds);
+          const picked = pickScenarioForDay(parsed.day || 1, scenarios, parsed.recentScenarioIds, parsed.sector);
           parsed.currentScenarioId = picked ? picked.id : null;
         }
         return parsed;
@@ -103,20 +121,20 @@ export function loadSavedState(scenarios = []) {
   } catch (err) {
     console.warn("Gagal membaca localStorage:", err);
   }
-  return createInitialState(scenarios);
+  return createInitialState(scenarios, sector);
 }
 
 export function persistState(state) {
   try {
-    localStorage.setItem(BALANCE.STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(getStorageKey(state?.sector), JSON.stringify(state));
   } catch (err) {
     console.warn("Gagal menyimpan localStorage:", err);
   }
 }
 
-export function clearSavedState() {
+export function clearSavedState(sector = BALANCE.DEFAULT_SECTOR) {
   try {
-    localStorage.removeItem(BALANCE.STORAGE_KEY);
+    localStorage.removeItem(getStorageKey(sector));
   } catch (err) {
     console.warn("Gagal menghapus localStorage:", err);
   }
@@ -312,7 +330,7 @@ export function applyDecisionAction(state, scenario, choiceIndex, scenarios) {
     morale: next.metrics.morale
   });
 
-  const nextScenario = pickScenarioForDay(next.day, scenarios, next.recentScenarioIds);
+  const nextScenario = pickScenarioForDay(next.day, scenarios, next.recentScenarioIds, next.sector || BALANCE.DEFAULT_SECTOR);
   if (nextScenario) {
     next.currentScenarioId = nextScenario.id;
     next.recentScenarioIds = [...next.recentScenarioIds, nextScenario.id].slice(-12);

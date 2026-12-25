@@ -8,20 +8,33 @@
     "title": "SSO Bottleneck: Antrean Login Nasional Tembus 40.000/menit",
     "summary": "Pagi pertama pasca peluncuran, layanan Single Sign-On (SSO) tersendat hebat. Pengguna dari kementerian & daerah melaporkan timeout HTTP 504 saat mencoba masuk secara bersamaan.",
     "hasRCA": true,
-    "rcaCost": { "uptime": -2, "budget": -25 },
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -25
+    },
     "rcaResult": "Root Cause terungkap: Token introspection memukul database utama tanpa caching Redis. Setiap validasi halaman memicu 4 query berulang ke tabel session.",
     "choices": [
       {
         "label": "Perbesar Kapasitas Instance & Timeout (Workaround Cepat)",
         "hint": "Cepat pulih, tapi menguras Budget & menambah Tech Debt.",
         "requiresRCA": false,
-        "effects": { "uptime": 7, "trust": 4, "morale": -3, "budget": -140, "techDebt": 15 },
+        "effects": {
+          "uptime": 7,
+          "trust": 4,
+          "morale": -3,
+          "budget": -140,
+          "techDebt": 15
+        },
         "log": "Scale-out instance SSO darurat untuk meredam timeout pagi hari.",
         "delayed": {
           "daysLater": 3,
           "title": "Tagihan Burst Cloud & Sesi Gantung",
           "message": "Workaround scale-out 3 hari lalu menyebabkan lonjakan biaya cloud tak terduga dan beberapa sesi pengguna masih korup.",
-          "effects": { "uptime": -7, "budget": -95, "trust": -5 }
+          "effects": {
+            "uptime": -7,
+            "budget": -95,
+            "trust": -5
+          }
         }
       },
       {
@@ -29,17 +42,30 @@
         "hint": "Menyelesaikan bottleneck dari akarnya dengan biaya hemat.",
         "requiresRCA": true,
         "refactorTd": 6,
-        "effects": { "uptime": 10, "trust": 7, "morale": 2, "budget": -35, "techDebt": -4 },
+        "effects": {
+          "uptime": 10,
+          "trust": 7,
+          "morale": 2,
+          "budget": -35,
+          "techDebt": -4
+        },
         "log": "Mengaktifkan Redis caching untuk token SSO berdasarkan hasil investigasi RCA."
       },
       {
         "label": "Aktifkan Antrean Virtual (Waiting Room) Bertahap",
         "hint": "Server aman, tapi pimpinan & publik mulai mengeluh lambat.",
         "requiresRCA": false,
-        "effects": { "uptime": 6, "trust": -9, "morale": 2, "budget": -10, "techDebt": 2 },
+        "effects": {
+          "uptime": 6,
+          "trust": -9,
+          "morale": 2,
+          "budget": -10,
+          "techDebt": 2
+        },
         "log": "Membatasi trafik masuk SSO dengan sistem antrean virtual."
       }
-    ]
+    ],
+    "sector": "it_govtech"
   },
   {
     "id": "dns_propagation_drift",
@@ -50,7 +76,10 @@
     "title": "DNS Propagation Drift di 14 Provinsi",
     "summary": "Sebagian ISP daerah masih mengarahkan domain utama ke IP staging lama akibat TTL record yang lupa diturunkan sebelum cutover nasional.",
     "hasRCA": true,
-    "rcaCost": { "uptime": -1, "budget": -20 },
+    "rcaCost": {
+      "uptime": -1,
+      "budget": -20
+    },
     "rcaResult": "Resolver lokal di 14 provinsi meng-cache NS record dengan TTL 86400 detik, sementara proxy lama tidak melakukan redirect 301 ke endpoint baru.",
     "choices": [
       {
@@ -58,30 +87,52 @@
         "hint": "Trafik nyasar langsung diteruskan mulus tanpa memutus pengguna daerah.",
         "requiresRCA": true,
         "cancelPending": 1,
-        "effects": { "uptime": 8, "trust": 6, "morale": 1, "budget": -25, "techDebt": -4 },
+        "effects": {
+          "uptime": 8,
+          "trust": 6,
+          "morale": 1,
+          "budget": -25,
+          "techDebt": -4
+        },
         "log": "Memasang reverse proxy transparan di IP lama untuk menyelamatkan trafik daerah."
       },
       {
         "label": "Kirim Imbauan Flush DNS ke Admin Daerah",
         "hint": "Murah, tapi lambat dan memicu keluhan di media lokal.",
         "requiresRCA": false,
-        "effects": { "uptime": 2, "trust": -7, "morale": 0, "budget": 0, "techDebt": 4 },
+        "effects": {
+          "uptime": 2,
+          "trust": -7,
+          "morale": 0,
+          "budget": 0,
+          "techDebt": 4
+        },
         "log": "Mengedarkan panduan flush DNS manual kepada operator daerah."
       },
       {
         "label": "Matikan Node Lama Total Agar ISP Memaksa Refresh",
         "hint": "Cepat memaksa refresh, tapi pengguna daerah mengalami outage sementara.",
         "requiresRCA": false,
-        "effects": { "uptime": -5, "trust": -4, "morale": -2, "budget": -15, "techDebt": 8 },
+        "effects": {
+          "uptime": -5,
+          "trust": -4,
+          "morale": -2,
+          "budget": -15,
+          "techDebt": 8
+        },
         "log": "Mematikan node staging lama secara paksa untuk memicu pembaruan DNS.",
         "delayed": {
           "daysLater": 2,
           "title": "Backlog Sinkronisasi Daerah",
           "message": "Operator daerah yang sempat terputus melakukan upload ulang serentak dan memicu lonjakan antrean.",
-          "effects": { "uptime": -5, "trust": -5 }
+          "effects": {
+            "uptime": -5,
+            "trust": -5
+          }
         }
       }
-    ]
+    ],
+    "sector": "it_govtech"
   },
   {
     "id": "sudden_feature_request",
@@ -97,20 +148,35 @@
         "label": "Kerahkan Tim Dev Lembur Semalaman (All-Hands)",
         "hint": "Pimpinan puas, tapi tim kelelahan dan berisiko memicu bug baru.",
         "requiresRCA": false,
-        "effects": { "uptime": -4, "trust": 12, "morale": -14, "budget": -60, "techDebt": 14 },
+        "effects": {
+          "uptime": -4,
+          "trust": 12,
+          "morale": -14,
+          "budget": -60,
+          "techDebt": 14
+        },
         "log": "Menyetujui permintaan fitur mendadak dengan mengorbankan jam istirahat tim.",
         "delayed": {
           "daysLater": 3,
           "title": "Regresi Kode dari Rilis Tengah Malam",
           "message": "Deployment dashboard kilat tanpa QA menyeluruh memicu error pada modul sinkronisasi data harian.",
-          "effects": { "uptime": -9, "morale": -5 }
+          "effects": {
+            "uptime": -9,
+            "morale": -5
+          }
         }
       },
       {
         "label": "Negosiasi: Sajikan Snapshot BI Eksternal Tanpa Sentuh Core",
         "hint": "Kompromi cerdas menjaga stabilitas sistem dan kepercayaan atasan.",
         "requiresRCA": false,
-        "effects": { "uptime": 2, "trust": 6, "morale": 2, "budget": -30, "techDebt": 2 },
+        "effects": {
+          "uptime": 2,
+          "trust": 6,
+          "morale": 2,
+          "budget": -30,
+          "techDebt": 2
+        },
         "log": "Menegosiasikan tampilan snapshot data via BI eksternal untuk melindungi core system."
       },
       {
@@ -118,10 +184,16 @@
         "hint": "Sistem sangat aman, tapi kepercayaan politik menurun tajam.",
         "requiresRCA": false,
         "refactorTd": 5,
-        "effects": { "uptime": 4, "trust": -13, "morale": 5, "budget": 0 },
+        "effects": {
+          "uptime": 4,
+          "trust": -13,
+          "morale": 5,
+          "budget": 0
+        },
         "log": "Menolak permintaan fitur baru demi menjaga window stabilisasi dan merapikan codebase."
       }
-    ]
+    ],
+    "sector": "it_govtech"
   },
   {
     "id": "legacy_etl_mismatch",
@@ -132,7 +204,10 @@
     "title": "Ketidakcocokan Skema ETL dari Portal Daerah Lama",
     "summary": "Ribuan baris data dari 3 provinsi masuk dengan format tanggal DD/MM/YYYY sedangkan pipeline baru mengharapkan ISO-8601, menyebabkan job malam gagal parsial.",
     "hasRCA": true,
-    "rcaCost": { "uptime": -1, "budget": -20 },
+    "rcaCost": {
+      "uptime": -1,
+      "budget": -20
+    },
     "rcaResult": "Adapter CSV legacy tidak memiliki schema validator sebelum masuk ke antrean Kafka, sehingga satu baris cacat menggagalkan satu batch berisi 5.000 rekaman.",
     "choices": [
       {
@@ -140,30 +215,51 @@
         "hint": "Data cacat terisolasi rapi tanpa menghentikan batch utama.",
         "requiresRCA": true,
         "refactorTd": 8,
-        "effects": { "uptime": 7, "trust": 6, "morale": 2, "budget": -30 },
+        "effects": {
+          "uptime": 7,
+          "trust": 6,
+          "morale": 2,
+          "budget": -30
+        },
         "log": "Menerapkan schema normalizer dan Dead-Letter Queue pada jalur ingest data."
       },
       {
         "label": "Patch Cepat Regex di Production Worker",
         "hint": "Cepat selesai, namun rapuh untuk variasi format berikutnya.",
         "requiresRCA": false,
-        "effects": { "uptime": 4, "trust": 3, "morale": -2, "budget": -15, "techDebt": 10 },
+        "effects": {
+          "uptime": 4,
+          "trust": 3,
+          "morale": -2,
+          "budget": -15,
+          "techDebt": 10
+        },
         "log": "Menambahkan patch regex darurat langsung di worker ingest.",
         "delayed": {
           "daysLater": 4,
           "title": "Silent Data Truncation pada Laporan",
           "message": "Patch regex memotong beberapa field catatan panjang dan memicu keluhan akurasi laporan.",
-          "effects": { "trust": -8, "uptime": -4 }
+          "effects": {
+            "trust": -8,
+            "uptime": -4
+          }
         }
       },
       {
         "label": "Tolak Otomatis Seluruh File Format Lama",
         "hint": "Core bersih, tetapi admin daerah memprotes keras.",
         "requiresRCA": false,
-        "effects": { "uptime": 5, "trust": -9, "morale": 1, "budget": 0, "techDebt": 0 },
+        "effects": {
+          "uptime": 5,
+          "trust": -9,
+          "morale": 1,
+          "budget": 0,
+          "techDebt": 0
+        },
         "log": "Memblokir file berformat non-ISO hingga daerah memperbarui ekspornya."
       }
-    ]
+    ],
+    "sector": "it_govtech"
   },
   {
     "id": "media_viral_hoax",
@@ -179,24 +275,43 @@
         "label": "Buka Public Status Page & Gelar Briefing Berbasis Data",
         "hint": "Transparan dan efektif memulihkan kepercayaan publik.",
         "requiresRCA": false,
-        "effects": { "uptime": 1, "trust": 12, "morale": 3, "budget": -45, "techDebt": -2 },
+        "effects": {
+          "uptime": 1,
+          "trust": 12,
+          "morale": 3,
+          "budget": -45,
+          "techDebt": -2
+        },
         "log": "Merilis klarifikasi resmi dengan bukti metrik real-time pada public status page."
       },
       {
         "label": "Kerahkan Tim Teknis Susun Bantahan Forensik Panjang",
         "hint": "Cukup meyakinkan, tapi menyita waktu fokus tim operasional.",
         "requiresRCA": false,
-        "effects": { "uptime": -3, "trust": 6, "morale": -5, "budget": -15, "techDebt": 4 },
+        "effects": {
+          "uptime": -3,
+          "trust": 6,
+          "morale": -5,
+          "budget": -15,
+          "techDebt": 4
+        },
         "log": "Mengalihkan sebagian engineer untuk menyusun laporan bantahan teknis."
       },
       {
         "label": "Abaikan Media Sosial & Fokus Murni ke Server",
         "hint": "Teknis stabil, namun tekanan politik meningkat.",
         "requiresRCA": false,
-        "effects": { "uptime": 3, "trust": -12, "morale": 1, "budget": 0, "techDebt": -2 },
+        "effects": {
+          "uptime": 3,
+          "trust": -12,
+          "morale": 1,
+          "budget": 0,
+          "techDebt": -2
+        },
         "log": "Memilih bungkam terhadap isu viral dan fokus menjaga performa server."
       }
-    ]
+    ],
+    "sector": "it_govtech"
   },
   {
     "id": "db_deadlock",
@@ -207,20 +322,33 @@
     "title": "Database Deadlock di Modul Verifikasi & Pencairan",
     "summary": "Transaksi batch pagi ini berhenti mendadak. Error log dipenuhi pesan \"Deadlock found when trying to get lock\". Ribuan berkas layanan nasional tertahan di status pending.",
     "hasRCA": true,
-    "rcaCost": { "uptime": -3, "budget": -30 },
+    "rcaCost": {
+      "uptime": -3,
+      "budget": -30
+    },
     "rcaResult": "Dua worker (Modul Verifikasi & Modul Laporan Eksekutif) mengunci baris tabel yang sama dengan urutan berlawanan tanpa row-level locking strategy.",
     "choices": [
       {
         "label": "Restart Cluster DB & Jalankan Ulang Batch Manual",
         "hint": "Layanan kembali jalan sementara, risiko deadlock terulang tinggi.",
         "requiresRCA": false,
-        "effects": { "uptime": 5, "trust": 3, "morale": -7, "budget": -45, "techDebt": 16 },
+        "effects": {
+          "uptime": 5,
+          "trust": 3,
+          "morale": -7,
+          "budget": -45,
+          "techDebt": 16
+        },
         "log": "Melakukan restart paksa database dan rerun batch secara manual.",
         "delayed": {
           "daysLater": 4,
           "title": "Deadlock Berulang & Korup Indeks",
           "message": "Pola transaksi yang belum diperbaiki memicu deadlock kedua yang jauh lebih berat dan merusak indeks sementara.",
-          "effects": { "uptime": -10, "trust": -7, "morale": -6 }
+          "effects": {
+            "uptime": -10,
+            "trust": -7,
+            "morale": -6
+          }
         }
       },
       {
@@ -229,17 +357,29 @@
         "requiresRCA": true,
         "refactorTd": 10,
         "cancelPending": 1,
-        "effects": { "uptime": 9, "trust": 8, "morale": 3, "budget": -40 },
+        "effects": {
+          "uptime": 9,
+          "trust": 8,
+          "morale": 3,
+          "budget": -40
+        },
         "log": "Memisahkan query laporan ke Read-Replica dan menstandarkan urutan lock DB."
       },
       {
         "label": "Matikan Sementara Fitur Laporan Real-Time",
         "hint": "Menyelamatkan transaksi inti, namun mengurangi visibilitas pimpinan.",
         "requiresRCA": false,
-        "effects": { "uptime": 6, "trust": -7, "morale": 2, "budget": 0, "techDebt": 3 },
+        "effects": {
+          "uptime": 6,
+          "trust": -7,
+          "morale": 2,
+          "budget": 0,
+          "techDebt": 3
+        },
         "log": "Menonaktifkan sementara modul laporan untuk menjaga kelancaran transaksi inti."
       }
-    ]
+    ],
+    "sector": "it_govtech"
   },
   {
     "id": "credential_leak",
@@ -250,20 +390,33 @@
     "title": "Kebocoran Kredensial API Staging di Repositori Publik",
     "summary": "Tim intelijen siber mendeteksi potongan API key dari salah satu sub-vendor yang tidak sengaja terunggah ke GitHub publik. Ada dugaan key tersebut memiliki akses ke environment produksi.",
     "hasRCA": true,
-    "rcaCost": { "uptime": -2, "budget": -35 },
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -35
+    },
     "rcaResult": "Key tersebut masih aktif untuk membaca endpoint lampiran lama di Object Storage yang terhubung ke bucket data pengguna.",
     "choices": [
       {
         "label": "Biarkan Sambil Tunggu Klarifikasi Vendor Besok",
         "hint": "Tidak mengganggu operasional hari ini, risiko ledakan sangat tinggi.",
         "requiresRCA": false,
-        "effects": { "uptime": 2, "trust": -4, "morale": 0, "budget": 0, "techDebt": 20 },
+        "effects": {
+          "uptime": 2,
+          "trust": -4,
+          "morale": 0,
+          "budget": 0,
+          "techDebt": 20
+        },
         "log": "Menunda tindakan isolasi kredensial sambil menunggu respons resmi vendor.",
         "delayed": {
           "daysLater": 3,
           "title": "Akses Ilegal & Peringatan BSSN",
           "message": "Kredensial yang bocor dimanfaatkan pihak luar untuk mengunduh log lampiran. Otoritas keamanan siber melayangkan teguran keras.",
-          "effects": { "uptime": -8, "trust": -16, "budget": -120 }
+          "effects": {
+            "uptime": -8,
+            "trust": -16,
+            "budget": -120
+          }
         }
       },
       {
@@ -271,17 +424,30 @@
         "hint": "Cepat, presisi, dan tidak mematikan layanan utama.",
         "requiresRCA": true,
         "cancelPending": 1,
-        "effects": { "uptime": 5, "trust": 10, "morale": 2, "budget": -25, "techDebt": -7 },
+        "effects": {
+          "uptime": 5,
+          "trust": 10,
+          "morale": 2,
+          "budget": -25,
+          "techDebt": -7
+        },
         "log": "Mencabut kredensial bocor dan memperketat IAM policy bucket berdasarkan temuan RCA."
       },
       {
         "label": "Rotasi Massal Semua Secret Produksi Sekarang Juga",
         "hint": "Sangat aman, namun menyebabkan downtime singkat di beberapa integrasi.",
         "requiresRCA": false,
-        "effects": { "uptime": -6, "trust": 6, "morale": -4, "budget": -50, "techDebt": -4 },
+        "effects": {
+          "uptime": -6,
+          "trust": 6,
+          "morale": -4,
+          "budget": -50,
+          "techDebt": -4
+        },
         "log": "Melakukan rotasi kredensial menyeluruh di seluruh ekosistem API."
       }
-    ]
+    ],
+    "sector": "it_govtech"
   },
   {
     "id": "cloud_vendor_outage",
@@ -292,14 +458,23 @@
     "title": "Gangguan Regional Vendor Cloud Utama (Zone-A Degraded)",
     "summary": "Penyedia cloud utama mengalami insiden listrik & jaringan di salah satu availability zone. Sebagian microservice di Zone-A tidak merespons dan latensi meningkat drastis.",
     "hasRCA": true,
-    "rcaCost": { "uptime": -2, "budget": -30 },
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -30
+    },
     "rcaResult": "Layanan inti sebenarnya sudah multi-zone, hanya message broker (Kafka/Queue) yang masih single-node di Zone-A dan menjadi Single Point of Failure.",
     "choices": [
       {
         "label": "Failover Penuh ke Disaster Recovery Center (DRC)",
         "hint": "Layanan pulih total, tapi menguras biaya operasional DRC.",
         "requiresRCA": false,
-        "effects": { "uptime": 7, "trust": 7, "morale": -4, "budget": -150, "techDebt": 5 },
+        "effects": {
+          "uptime": 7,
+          "trust": 7,
+          "morale": -4,
+          "budget": -150,
+          "techDebt": 5
+        },
         "log": "Mengalihkan seluruh trafik produksi ke Disaster Recovery Center."
       },
       {
@@ -307,17 +482,29 @@
         "hint": "Solusi presisi dengan biaya minimal dan downtime rendah.",
         "requiresRCA": true,
         "refactorTd": 8,
-        "effects": { "uptime": 9, "trust": 6, "morale": 2, "budget": -35 },
+        "effects": {
+          "uptime": 9,
+          "trust": 6,
+          "morale": 2,
+          "budget": -35
+        },
         "log": "Memindahkan message broker ke availability zone yang sehat berdasarkan RCA."
       },
       {
         "label": "Tunggu SLA Vendor Pulih & Pasang Status Maintenance",
         "hint": "Hemat biaya, tapi kepercayaan publik turun jika molor.",
         "requiresRCA": false,
-        "effects": { "uptime": -6, "trust": -10, "morale": 1, "budget": 0, "techDebt": 8 },
+        "effects": {
+          "uptime": -6,
+          "trust": -10,
+          "morale": 1,
+          "budget": 0,
+          "techDebt": 8
+        },
         "log": "Menunggu pemulihan resmi dari penyedia cloud tanpa melakukan failover."
       }
-    ]
+    ],
+    "sector": "it_govtech"
   },
   {
     "id": "lead_engineer_burnout",
@@ -333,7 +520,13 @@
         "label": "Pecah Shift Ketat, Hire Kontraktor & Beri Insentif",
         "hint": "Moral pulih signifikan dengan biaya anggaran yang besar.",
         "requiresRCA": false,
-        "effects": { "uptime": 2, "trust": 3, "morale": 15, "budget": -135, "techDebt": -4 },
+        "effects": {
+          "uptime": 2,
+          "trust": 3,
+          "morale": 15,
+          "budget": -135,
+          "techDebt": -4
+        },
         "log": "Memberikan insentif darurat, merotasi shift, dan menambah dukungan kontraktor."
       },
       {
@@ -341,23 +534,39 @@
         "hint": "Moral membaik tanpa biaya besar sekaligus mengurangi utang teknis.",
         "requiresRCA": false,
         "refactorTd": 8,
-        "effects": { "uptime": -2, "trust": -6, "morale": 12, "budget": -10 },
+        "effects": {
+          "uptime": -2,
+          "trust": -6,
+          "morale": 12,
+          "budget": -10
+        },
         "log": "Memberikan ruang pemulihan bagi tim inti sambil membersihkan utang kode prioritas."
       },
       {
         "label": "Tekan Tim Bertahan Sampai Hari ke-30 (Push Harder)",
         "hint": "Tidak keluar biaya, tapi berisiko memicu eksodus SDM.",
         "requiresRCA": false,
-        "effects": { "uptime": 1, "trust": 3, "morale": -16, "budget": 0, "techDebt": 12 },
+        "effects": {
+          "uptime": 1,
+          "trust": 3,
+          "morale": -16,
+          "budget": 0,
+          "techDebt": 12
+        },
         "log": "Memaksa tim tetap bekerja pada ritme darurat demi target jadwal.",
         "delayed": {
           "daysLater": 4,
           "title": "Human Error Fatal Akibat Kelelahan",
           "message": "Engineer yang kelelahan salah menjalankan migrasi konfigurasi produksi, memicu gangguan layanan beberapa jam.",
-          "effects": { "uptime": -10, "trust": -8, "morale": -8 }
+          "effects": {
+            "uptime": -10,
+            "trust": -8,
+            "morale": -8
+          }
         }
       }
-    ]
+    ],
+    "sector": "it_govtech"
   },
   {
     "id": "tech_debt_refactor_sprint",
@@ -368,7 +577,10 @@
     "title": "Akumulasi Hotfix: Latency API Naik 35% Secara Perlahan",
     "summary": "Belasan hotfix darurat sejak minggu pertama meninggalkan memory leak dan query N+1 di layanan inti. Belum lumpuh, tapi alarm latensi mulai menyala setiap jam sibuk.",
     "hasRCA": true,
-    "rcaCost": { "uptime": -1, "budget": -20 },
+    "rcaCost": {
+      "uptime": -1,
+      "budget": -20
+    },
     "rcaResult": "Profiling menunjukkan 3 endpoint paling padat melakukan serialisasi JSON berulang dan memicu garbage collection pause tiap 40 detik.",
     "choices": [
       {
@@ -377,30 +589,51 @@
         "requiresRCA": true,
         "refactorTd": 16,
         "cancelPending": true,
-        "effects": { "uptime": 7, "trust": 4, "morale": 4, "budget": -45 },
+        "effects": {
+          "uptime": 7,
+          "trust": 4,
+          "morale": 4,
+          "budget": -45
+        },
         "log": "Menjalankan refactor terarah berdasarkan profiling dan menutup celah risiko tunda."
       },
       {
         "label": "Jadwalkan Auto-Restart Pod Setiap 2 Jam",
         "hint": "Menutupi gejala memory leak tanpa menyentuh akar masalah.",
         "requiresRCA": false,
-        "effects": { "uptime": 3, "trust": 1, "morale": -2, "budget": -15, "techDebt": 10 },
+        "effects": {
+          "uptime": 3,
+          "trust": 1,
+          "morale": -2,
+          "budget": -15,
+          "techDebt": 10
+        },
         "log": "Mengaktifkan cron restart pod berkala untuk meredam memory leak.",
         "delayed": {
           "daysLater": 3,
           "title": "Sesi Pengguna Terputus Saat Rolling Restart",
           "message": "Restart agresif di jam sibuk memutus upload berkas pengguna dan memicu keluhan massal.",
-          "effects": { "uptime": -6, "trust": -7 }
+          "effects": {
+            "uptime": -6,
+            "trust": -7
+          }
         }
       },
       {
         "label": "Tunda Refactor Hingga Setelah Hari ke-30",
         "hint": "Fokus fitur berjalan, namun risiko system drift meningkat.",
         "requiresRCA": false,
-        "effects": { "uptime": -2, "trust": 2, "morale": 1, "budget": 0, "techDebt": 8 },
+        "effects": {
+          "uptime": -2,
+          "trust": 2,
+          "morale": 1,
+          "budget": 0,
+          "techDebt": 8
+        },
         "log": "Menunda pembersihan utang teknis demi mempertahankan ritme operasional."
       }
-    ]
+    ],
+    "sector": "it_govtech"
   },
   {
     "id": "ddos_attack",
@@ -411,14 +644,23 @@
     "title": "Serangan DDoS Layer-7 dari Ribuan IP Luar Negeri",
     "summary": "Sistem monitoring mendeteksi lonjakan trafik sintetis sebesar 80 Gbps yang menargetkan endpoint pencarian publik. Bandwidth mulai penuh dan pengguna sah ikut terdampak.",
     "hasRCA": true,
-    "rcaCost": { "uptime": -3, "budget": -40 },
+    "rcaCost": {
+      "uptime": -3,
+      "budget": -40
+    },
     "rcaResult": "Serangan menyamar sebagai bot browser valid dengan pola header berulang pada satu route pencarian yang tidak dilindungi rate-limit.",
     "choices": [
       {
         "label": "Aktifkan Mode Anti-DDoS Darurat Premium (High Cost)",
         "hint": "Trafik jahat terblokir instan, namun sangat mahal.",
         "requiresRCA": false,
-        "effects": { "uptime": 8, "trust": 6, "morale": 1, "budget": -165, "techDebt": 2 },
+        "effects": {
+          "uptime": 8,
+          "trust": 6,
+          "morale": 1,
+          "budget": -165,
+          "techDebt": 2
+        },
         "log": "Mengaktifkan layanan scrubbing DDoS darurat dari penyedia CDN."
       },
       {
@@ -426,17 +668,29 @@
         "hint": "Hemat biaya dan efektif menghalau pola bot spesifik.",
         "requiresRCA": true,
         "refactorTd": 5,
-        "effects": { "uptime": 10, "trust": 8, "morale": 3, "budget": -30 },
+        "effects": {
+          "uptime": 10,
+          "trust": 8,
+          "morale": 3,
+          "budget": -30
+        },
         "log": "Memblokir pola serangan Layer-7 secara presisi lewat aturan WAF khusus."
       },
       {
         "label": "Blokir Seluruh Trafik Internasional Sementara",
         "hint": "Cepat memulihkan lokal, namun mengganggu mitra & diaspora.",
         "requiresRCA": false,
-        "effects": { "uptime": 6, "trust": -8, "morale": 2, "budget": -15, "techDebt": 4 },
+        "effects": {
+          "uptime": 6,
+          "trust": -8,
+          "morale": 2,
+          "budget": -15,
+          "techDebt": 4
+        },
         "log": "Memutus sementara akses dari IP luar negeri untuk menekan beban DDoS."
       }
-    ]
+    ],
+    "sector": "it_govtech"
   },
   {
     "id": "surprise_audit",
@@ -447,14 +701,23 @@
     "title": "Audit Mendadak: Inspektorat & BGN Minta Bukti Kepatuhan",
     "summary": "Tim pemeriksa datang tanpa pemberitahuan panjang dan meminta dokumentasi log akses, SLA uptime, serta jejak keputusan perubahan sistem sejak Hari pertama Go-Live.",
     "hasRCA": true,
-    "rcaCost": { "uptime": -1, "budget": -20 },
+    "rcaCost": {
+      "uptime": -1,
+      "budget": -20
+    },
     "rcaResult": "Sebagian besar log sebenarnya lengkap, namun terdapat celah pencatatan pada perubahan cepat (hotfix) yang belum ditautkan ke nomor tiket persetujuan.",
     "choices": [
       {
         "label": "Sewa Konsultan Kepatuhan untuk Rapikan Dokumen Kilat",
         "hint": "Hasil rapi & aman secara politik, biaya cukup tinggi.",
         "requiresRCA": false,
-        "effects": { "uptime": 0, "trust": 9, "morale": 2, "budget": -115, "techDebt": 0 },
+        "effects": {
+          "uptime": 0,
+          "trust": 9,
+          "morale": 2,
+          "budget": -115,
+          "techDebt": 0
+        },
         "log": "Menggandeng konsultan independen untuk mempercepat pemenuhan dokumen audit."
       },
       {
@@ -462,17 +725,29 @@
         "hint": "Transparan, akurat, dan menumbuhkan kepercayaan tinggi.",
         "requiresRCA": true,
         "refactorTd": 6,
-        "effects": { "uptime": 3, "trust": 12, "morale": 3, "budget": -20 },
+        "effects": {
+          "uptime": 3,
+          "trust": 12,
+          "morale": 3,
+          "budget": -20
+        },
         "log": "Menyerahkan bukti log terverifikasi dan catatan perubahan lengkap kepada auditor."
       },
       {
         "label": "Minta Penundaan Jadwal Audit 1 Minggu",
         "hint": "Mengulur waktu teknis, tetapi menimbulkan kecurigaan pimpinan.",
         "requiresRCA": false,
-        "effects": { "uptime": 2, "trust": -11, "morale": 0, "budget": 0, "techDebt": 5 },
+        "effects": {
+          "uptime": 2,
+          "trust": -11,
+          "morale": 0,
+          "budget": 0,
+          "techDebt": 5
+        },
         "log": "Mengajukan penundaan jadwal pemeriksaan audit kepatuhan."
       }
-    ]
+    ],
+    "sector": "it_govtech"
   },
   {
     "id": "payment_gateway_timeout",
@@ -483,7 +758,10 @@
     "title": "Timeout Massal Payment & Disbursement Gateway",
     "summary": "Mitra perbankan nasional mengalami lonjakan latensi 18 detik per transaksi, membuat worker pembayaran menggantung dan berpotensi memicu transaksi ganda.",
     "hasRCA": true,
-    "rcaCost": { "uptime": -2, "budget": -30 },
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -30
+    },
     "rcaResult": "Idempotency key tidak dikirim pada retry otomatis ketika HTTP timeout terjadi di detik ke-10.",
     "choices": [
       {
@@ -491,30 +769,52 @@
         "hint": "Mencegah transaksi ganda sekaligus membersihkan antrean error.",
         "requiresRCA": true,
         "cancelPending": 1,
-        "effects": { "uptime": 9, "trust": 9, "morale": 2, "budget": -35, "techDebt": -5 },
+        "effects": {
+          "uptime": 9,
+          "trust": 9,
+          "morale": 2,
+          "budget": -35,
+          "techDebt": -5
+        },
         "log": "Mengaktifkan idempotency key ketat dan circuit breaker pada konektor perbankan."
       },
       {
         "label": "Naikkan Timeout Worker Jadi 60 Detik",
         "hint": "Mengurangi error sesaat, tapi berisiko menghabiskan thread pool.",
         "requiresRCA": false,
-        "effects": { "uptime": 3, "trust": 2, "morale": -3, "budget": -20, "techDebt": 12 },
+        "effects": {
+          "uptime": 3,
+          "trust": 2,
+          "morale": -3,
+          "budget": -20,
+          "techDebt": 12
+        },
         "log": "Memperpanjang batas timeout konektor pembayaran menjadi 60 detik.",
         "delayed": {
           "daysLater": 2,
           "title": "Thread Pool Exhaustion di Layanan Keuangan",
           "message": "Koneksi menggantung selama 60 detik membuat seluruh layanan pencairan melambat drastis.",
-          "effects": { "uptime": -9, "trust": -7 }
+          "effects": {
+            "uptime": -9,
+            "trust": -7
+          }
         }
       },
       {
         "label": "Alihkan Pencairan ke Mode Batch Malam Hari",
         "hint": "Aman dari duplikasi, tapi pengguna menunggu hingga malam.",
         "requiresRCA": false,
-        "effects": { "uptime": 5, "trust": -8, "morale": 1, "budget": -10, "techDebt": 2 },
+        "effects": {
+          "uptime": 5,
+          "trust": -8,
+          "morale": 1,
+          "budget": -10,
+          "techDebt": 2
+        },
         "log": "Mengubah pemrosesan pembayaran real-time menjadi batch terjadwal."
       }
-    ]
+    ],
+    "sector": "it_govtech"
   },
   {
     "id": "tls_cert_expiry_panic",
@@ -525,7 +825,10 @@
     "title": "Peringatan H-24 Jam Sertifikat TLS Wildcard Nasional Kedaluwarsa",
     "summary": "Monitoring sertifikat mendeteksi bahwa sertifikat TLS wildcard untuk subdomain layanan daerah akan kedaluwarsa besok malam dan auto-renewal ACME gagal karena perubahan firewall.",
     "hasRCA": true,
-    "rcaCost": { "uptime": -1, "budget": -15 },
+    "rcaCost": {
+      "uptime": -1,
+      "budget": -15
+    },
     "rcaResult": "Aturan WAF memblokir challenge HTTP-01 dari Let's Encrypt; perpanjangan harus menggunakan DNS-01 challenge atau sertifikat komersial cadangan.",
     "choices": [
       {
@@ -533,30 +836,51 @@
         "hint": "Selesai permanen tanpa downtime dan mengurangi utang konfigurasi.",
         "requiresRCA": true,
         "refactorTd": 7,
-        "effects": { "uptime": 6, "trust": 7, "morale": 2, "budget": -20 },
+        "effects": {
+          "uptime": 6,
+          "trust": 7,
+          "morale": 2,
+          "budget": -20
+        },
         "log": "Memperbaiki otomasi renewal TLS melalui jalur DNS-01."
       },
       {
         "label": "Beli Sertifikat Komersial Darurat & Pasang Manual",
         "hint": "Cepat aman, biaya lebih tinggi.",
         "requiresRCA": false,
-        "effects": { "uptime": 5, "trust": 5, "morale": -2, "budget": -90, "techDebt": 3 },
+        "effects": {
+          "uptime": 5,
+          "trust": 5,
+          "morale": -2,
+          "budget": -90,
+          "techDebt": 3
+        },
         "log": "Membeli dan memasang sertifikat TLS komersial secara manual di load balancer."
       },
       {
         "label": "Buka Sementara Port 80 Publik Tanpa Filter WAF",
         "hint": "Berhasil memperpanjang sertifikat, tapi membuka celah sementara.",
         "requiresRCA": false,
-        "effects": { "uptime": 2, "trust": -4, "morale": 0, "budget": 0, "techDebt": 10 },
+        "effects": {
+          "uptime": 2,
+          "trust": -4,
+          "morale": 0,
+          "budget": 0,
+          "techDebt": 10
+        },
         "log": "Melonggarkan aturan firewall sementara demi lolos validasi sertifikat.",
         "delayed": {
           "daysLater": 2,
           "title": "Scanning Bot Memanfaatkan Port Terbuka",
           "message": "Log keamanan mencatat percobaan eksploitasi ke endpoint lama saat firewall dilonggarkan.",
-          "effects": { "trust": -8, "budget": -45 }
+          "effects": {
+            "trust": -8,
+            "budget": -45
+          }
         }
       }
-    ]
+    ],
+    "sector": "it_govtech"
   },
   {
     "id": "national_peak_load",
@@ -567,14 +891,23 @@
     "title": "Puncak Beban Trafik Nasional: 10 Juta Akses Bersamaan",
     "summary": "Hari penentuan tiba! Seluruh layanan daerah serentak melakukan pelaporan dan pencairan tahap puncak. Beban CPU cluster menyentuh 88% dan semua mata tertuju pada Command Room.",
     "hasRCA": true,
-    "rcaCost": { "uptime": -2, "budget": -35 },
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -35
+    },
     "rcaResult": "Kombinasi pre-warming cache dan pembatasan ekspor CSV berat ke luar jam sibuk mampu menurunkan beban CPU hingga 35% seketika.",
     "choices": [
       {
         "label": "Deploy Semua Cadangan Infrastruktur & Standby Penuh",
         "hint": "Peluang sukses tinggi, menguras sisa anggaran & tenaga tim.",
         "requiresRCA": false,
-        "effects": { "uptime": 9, "trust": 10, "morale": -8, "budget": -175, "techDebt": 4 },
+        "effects": {
+          "uptime": 9,
+          "trust": 10,
+          "morale": -8,
+          "budget": -175,
+          "techDebt": 4
+        },
         "log": "Mengerahkan seluruh kapasitas infrastruktur cadangan untuk menghadapi beban puncak."
       },
       {
@@ -583,20 +916,1158 @@
         "requiresRCA": true,
         "refactorTd": 8,
         "cancelPending": true,
-        "effects": { "uptime": 12, "trust": 11, "morale": 4, "budget": -35 },
+        "effects": {
+          "uptime": 12,
+          "trust": 11,
+          "morale": 4,
+          "budget": -35
+        },
         "log": "Menerapkan optimasi beban puncak presisi berdasarkan temuan investigasi RCA."
       },
       {
         "label": "Biarkan Auto-Scaling Bekerja & Berharap Aman",
         "hint": "Risiko lonjakan error rate tinggi jika Technical Debt menumpuk.",
         "requiresRCA": false,
-        "effects": { "uptime": -6, "trust": -5, "morale": 1, "budget": -40, "techDebt": 10 },
+        "effects": {
+          "uptime": -6,
+          "trust": -5,
+          "morale": 1,
+          "budget": -40,
+          "techDebt": 10
+        },
         "log": "Mengandalkan mekanisme auto-scaling standar tanpa intervensi tambahan.",
         "delayed": {
           "daysLater": 2,
           "title": "Antrean Error Pasca Puncak Beban",
           "message": "Lonjakan beban puncak meninggalkan backlog transaksi gagal yang menuntut rekonsiliasi darurat.",
-          "effects": { "uptime": -8, "trust": -7, "budget": -60 }
+          "effects": {
+            "uptime": -8,
+            "trust": -7,
+            "budget": -60
+          }
+        }
+      }
+    ],
+    "sector": "it_govtech"
+  },
+  {
+    "id": "mrt_utility_clash",
+    "sector": "mrt_transport",
+    "act": 1,
+    "channel": "TEROWONGAN-TBM",
+    "sender": "Site Manager • Ir. Hendro Kusumo",
+    "severity": "CRITICAL",
+    "title": "Benturan Utilitas Bawah Tanah: Pipa Gas & Kabel Tegangan Tinggi",
+    "summary": "Saat penggalian stasiun bawah tanah di koridor pusat kota, ekskavasi menemukan pipa gas bertekanan dan kabel PLN 150kV yang tidak tercatat di peta utilitas lama.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -25
+    },
+    "rcaResult": "Pemindaian Ground Penetrating Radar (GPR) menunjukkan jalur pipa hanya bergeser 1,8 meter dari as terowongan dan dapat direlokasi bertahap bersama pemilik utilitas.",
+    "choices": [
+      {
+        "label": "Relokasi Terpadu Bersama PLN & PGN (Hasil GPR)",
+        "hint": "Aman sesuai standar K3 dan mencegah kebocoran fatal.",
+        "requiresRCA": true,
+        "refactorTd": 6,
+        "effects": {
+          "uptime": 9,
+          "trust": 8,
+          "morale": 2,
+          "budget": -45
+        },
+        "log": "Melakukan pemetaan GPR dan relokasi utilitas terkoordinasi bersama pemilik jaringan."
+      },
+      {
+        "label": "Terobos Galian dengan Penyangga Darurat",
+        "hint": "Jadwal tidak mundur hari ini, tapi risiko insiden K3 sangat tinggi.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 3,
+          "trust": 2,
+          "morale": -5,
+          "budget": -15,
+          "techDebt": 16
+        },
+        "log": "Melanjutkan penggalian di sekitar utilitas aktif dengan penyangga sementara.",
+        "delayed": {
+          "daysLater": 3,
+          "title": "Kebocoran Pipa & Penghentian Proyek Sementara",
+          "message": "Getaran alat berat memicu rembesan pipa utilitas; proyek dihentikan 2 hari untuk investigasi keselamatan.",
+          "effects": {
+            "uptime": -11,
+            "trust": -10,
+            "budget": -90
+          }
+        }
+      },
+      {
+        "label": "Hentikan Zona Galian 5 Hari Menunggu Gambar As-Built",
+        "hint": "Sangat aman, namun progres fisik tertinggal.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 4,
+          "trust": -7,
+          "morale": 2,
+          "budget": -30,
+          "techDebt": 2
+        },
+        "log": "Menetapkan stop-work di zona utilitas hingga peta as-built tervalidasi."
+      }
+    ]
+  },
+  {
+    "id": "mrt_land_acquisition",
+    "sector": "mrt_transport",
+    "act": 1,
+    "channel": "PEMBEBASAN-LAHAN",
+    "sender": "Tim Pertanahan • Ratna Sari, S.H.",
+    "severity": "HIGH",
+    "title": "Sengketa Lahan Depo & Akses Ventilasi Terowongan",
+    "summary": "Tiga bidang lahan untuk shaft ventilasi dan akses depo belum mencapai kesepakatan harga konsinyasi, sehingga kontraktor tidak bisa memobilisasi crane utama.",
+    "hasRCA": false,
+    "choices": [
+      {
+        "label": "Musyawarah Ulang dengan Skema Relokasi & Apraisal Independen",
+        "hint": "Diterima warga dan menjaga reputasi publik proyek.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 5,
+          "trust": 10,
+          "morale": 3,
+          "budget": -110,
+          "techDebt": -3
+        },
+        "log": "Menyelesaikan pembebasan lahan melalui apraisal ulang dan dialog terbuka."
+      },
+      {
+        "label": "Ubah Tata Letak Shaft Sementara ke Lahan Pemda",
+        "hint": "Eksekusi cepat tanpa konflik warga, butuh penyesuaian desain.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 6,
+          "trust": 4,
+          "morale": 1,
+          "budget": -40,
+          "techDebt": 8
+        },
+        "log": "Menggeser posisi shaft sementara ke aset lahan pemerintah daerah."
+      },
+      {
+        "label": "Ajukan Konsinyasi Paksa Tanpa Pendekatan Sosial",
+        "hint": "Hemat biaya langsung, namun memicu aksi protes di media.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 2,
+          "trust": -12,
+          "morale": -4,
+          "budget": -20,
+          "techDebt": 10
+        },
+        "log": "Menempuh jalur konsinyasi pengadilan secara sepihak.",
+        "delayed": {
+          "daysLater": 3,
+          "title": "Blokade Akses Mobilisasi Alat Berat",
+          "message": "Warga terdampak memblokir gerbang akses depo dan menuntut mediasi ulang.",
+          "effects": {
+            "uptime": -7,
+            "trust": -8
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "mrt_cbtc_signaling",
+    "sector": "mrt_transport",
+    "act": 2,
+    "channel": "PERSINYALAN-CBTC",
+    "sender": "Lead Systems Engineer • Dimas Prasetyo",
+    "severity": "CRITICAL",
+    "title": "Anomali Persinyalan CBTC Saat Uji Coba Rangkaian Ganda",
+    "summary": "Saat dua trainset diuji bersamaan di jalur utama, komunikasi radio wayside-to-train sempat terputus 4 detik dan memicu emergency brake otomatis.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -30
+    },
+    "rcaResult": "Interferensi frekuensi terjadi pada titik transisi antar-stasiun akibat overlap kanal Wi-Fi komersial di terowongan.",
+    "choices": [
+      {
+        "label": "Isolasi Kanal Radio Khusus & Kalibrasi Antena (RCA)",
+        "hint": "Menuntaskan akar masalah persinyalan sebelum sertifikasi.",
+        "requiresRCA": true,
+        "refactorTd": 10,
+        "cancelPending": 1,
+        "effects": {
+          "uptime": 10,
+          "trust": 9,
+          "morale": 3,
+          "budget": -35
+        },
+        "log": "Mengisolasi kanal radio CBTC dan mengkalibrasi ulang titik handoff terowongan."
+      },
+      {
+        "label": "Perpanjang Interval Headway Uji Coba Jadi 12 Menit",
+        "hint": "Mengurangi gejala tanpa membereskan interferensi frekuensi.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 3,
+          "trust": -5,
+          "morale": -2,
+          "budget": -15,
+          "techDebt": 14
+        },
+        "log": "Melonggarkan headway uji coba untuk menghindari titik interferensi.",
+        "delayed": {
+          "daysLater": 4,
+          "title": "Gagal Uji Keselamatan Headway Puncak",
+          "message": "Penguji independen menolak sertifikasi karena headway tidak memenuhi standar kapasitas jam sibuk.",
+          "effects": {
+            "uptime": -8,
+            "trust": -10
+          }
+        }
+      },
+      {
+        "label": "Datangkan Spesialis Vendor Persinyalan dari Luar Negeri",
+        "hint": "Cepat terselesaikan namun biaya konsultan sangat mahal.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 8,
+          "trust": 6,
+          "morale": 2,
+          "budget": -160,
+          "techDebt": -4
+        },
+        "log": "Mendatangkan tim ahli vendor persinyalan untuk audit menyeluruh."
+      }
+    ]
+  },
+  {
+    "id": "mrt_tunnel_drainage",
+    "sector": "mrt_transport",
+    "act": 2,
+    "channel": "SIPIL-DRAINASE",
+    "sender": "HSE & Civil Lead • Budi Santoso",
+    "severity": "HIGH",
+    "title": "Hujan Ekstrem: Rembesan Air di Pintu Masuk Terowongan Selatan",
+    "summary": "Curah hujan tertinggi tahun ini membuat debit air permukaan melonjak. Pompa sump-pit utama bekerja 95% kapasitas untuk mencegah genangan masuk ke rel.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -25
+    },
+    "rcaResult": "Bukan kegagalan pompa, melainkan saluran drainase kota di sekitar portal terowongan tersumbat sedimen proyek sehingga air melimpas balik.",
+    "choices": [
+      {
+        "label": "Normalisasi Saluran Kota & Pasang Floodgate Sensor (RCA)",
+        "hint": "Solusi permanen yang juga menurunkan risiko rework.",
+        "requiresRCA": true,
+        "refactorTd": 8,
+        "effects": {
+          "uptime": 8,
+          "trust": 7,
+          "morale": 2,
+          "budget": -40
+        },
+        "log": "Membersihkan saluran kota bersama dinas SDA dan memasang sensor banjir."
+      },
+      {
+        "label": "Sewa 6 Unit Pompa Diesel Cadangan 24 Jam",
+        "hint": "Cepat menahan air, namun biaya sewa dan BBM harian tinggi.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 6,
+          "trust": 4,
+          "morale": -3,
+          "budget": -120,
+          "techDebt": 5
+        },
+        "log": "Menyiagakan pompa mobile cadangan di mulut terowongan."
+      },
+      {
+        "label": "Tutup Sementara Akses Portal dengan Sandbag",
+        "hint": "Mengganggu keluar-masuk logistik rel dan memperlambat progres.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 3,
+          "trust": -6,
+          "morale": -4,
+          "budget": -10,
+          "techDebt": 6
+        },
+        "log": "Memasang tanggul karung pasir sementara di portal selatan."
+      }
+    ]
+  },
+  {
+    "id": "mrt_kemenhub_audit",
+    "sector": "mrt_transport",
+    "act": 3,
+    "channel": "REGULATOR-KEMENHUB",
+    "sender": "Direktorat Keselamatan • Kemenhub",
+    "severity": "CRITICAL",
+    "title": "Uji Kelaikan Operasi & Evakuasi Darurat Kemenhub",
+    "summary": "Tim penguji kelaikan Kemenhub meminta simulasi evakuasi penumpang di dalam terowongan serta sinkronisasi penuh kartu integrasi antar-moda sebelum izin operasi terbit.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -30
+    },
+    "rcaResult": "Sistem ventilasi darurat (smoke extraction) sudah memenuhi standar, hanya penanda jalur evakuasi & reader JakLingko di 2 stasiun yang perlu kalibrasi ulang.",
+    "choices": [
+      {
+        "label": "Kalibrasi Smoke Extraction & Reader Integrasi Sebelum Simulasi (RCA)",
+        "hint": "Lulus uji kelaikan dengan catatan bersih dan menutup risiko tertunda.",
+        "requiresRCA": true,
+        "refactorTd": 8,
+        "cancelPending": true,
+        "effects": {
+          "uptime": 11,
+          "trust": 12,
+          "morale": 4,
+          "budget": -35
+        },
+        "log": "Menyelesaikan kalibrasi ventilasi dan reader integrasi sebelum simulasi resmi Kemenhub."
+      },
+      {
+        "label": "Jalankan Simulasi Apa Adanya & Minta Izin Operasi Bersyarat",
+        "hint": "Menghemat waktu, tapi regulator bisa menahan izin penuh.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 2,
+          "trust": -9,
+          "morale": -3,
+          "budget": -15,
+          "techDebt": 10
+        },
+        "log": "Mengajukan izin operasi bersyarat sembari berjanji menyusul perbaikan."
+      },
+      {
+        "label": "Kerahkan Tim Lembur Penuh & Konsultan K3 Sertifikasi",
+        "hint": "Lulus cepat, menguras anggaran akhir dan stamina tim.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 8,
+          "trust": 9,
+          "morale": -9,
+          "budget": -150,
+          "techDebt": 2
+        },
+        "log": "Mengerahkan seluruh tim dan konsultan K3 untuk mengejar kelulusan uji kelaikan."
+      }
+    ]
+  },
+  {
+    "id": "mrt_grand_commissioning",
+    "sector": "mrt_transport",
+    "act": 3,
+    "channel": "OPERASI-PERDANA",
+    "sender": "Direktur Operasi • MRT Command",
+    "severity": "CRITICAL",
+    "title": "Uji Beban Penumpang Penuh & Peresmian Koridor Nasional",
+    "summary": "Hari peresmian tiba! Puluhan ribu penumpang memadati stasiun uji coba gratis perdana, menguji ketahanan gate tiket, eskalator, AC kereta, dan ketepatan headway 5 menit.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -25
+    },
+    "rcaResult": "Simulasi kerumunan menunjukkan antrean menumpuk di gate tap-in stasiun transit jika mode open-gate darurat tidak disiapkan.",
+    "choices": [
+      {
+        "label": "Aktifkan Manajemen Kerumunan & Standby Teknisi Stasiun (RCA)",
+        "hint": "Operasi perdana berjalan mulus dan mendapat pujian publik.",
+        "requiresRCA": true,
+        "cancelPending": true,
+        "effects": {
+          "uptime": 12,
+          "trust": 12,
+          "morale": 4,
+          "budget": -40,
+          "techDebt": -6
+        },
+        "log": "Menerapkan skema crowd control dan standby teknisi di seluruh stasiun transit."
+      },
+      {
+        "label": "Batasi Penumpang Masuk dengan Sistem Kuota Ketat",
+        "hint": "Sistem aman, namun antrean luar stasiun viral di media sosial.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 7,
+          "trust": -7,
+          "morale": 1,
+          "budget": -15,
+          "techDebt": 0
+        },
+        "log": "Membatasi jumlah penumpang uji coba per jam demi keamanan rangkaian."
+      },
+      {
+        "label": "Buka Penuh Tanpa Pembatasan Demi Antusiasme Publik",
+        "hint": "Ramai dan meriah, tapi berisiko gate tiket macet dan keterlambatan.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": -6,
+          "trust": 4,
+          "morale": -6,
+          "budget": -30,
+          "techDebt": 12
+        },
+        "log": "Membuka penuh akses penumpang tanpa pembatasan kuota.",
+        "delayed": {
+          "daysLater": 2,
+          "title": "Kerusakan Gate & Eskalator Stasiun Transit",
+          "message": "Beban berlebih saat pembukaan merusak beberapa sensor gate dan memicu keluhan komuter.",
+          "effects": {
+            "uptime": -8,
+            "trust": -8,
+            "budget": -55
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "konst_soft_soil",
+    "sector": "konstruksi_pupr",
+    "act": 1,
+    "channel": "GEOTEKNIK-LAPANGAN",
+    "sender": "Geotech Lead • Dr. Arif Wibowo",
+    "severity": "CRITICAL",
+    "title": "Temuan Lapisan Tanah Lunak di Zona Fondasi Jembatan",
+    "summary": "Saat pemancangan tiang pancang pilar utama, tim menemukan kantong tanah lunak sedalam 18 meter yang berpotensi memicu penurunan diferensial.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -30
+    },
+    "rcaResult": "Uji sondir tambahan (CPT) membuktikan lapisan keras berada di kedalaman 24 meter; perlu perpanjangan tiang bor di 4 titik pilar saja, bukan seluruh bentang.",
+    "choices": [
+      {
+        "label": "Perpanjang Tiang Bor Presisi di 4 Titik Kritis (RCA)",
+        "hint": "Struktur aman permanen dengan biaya tambahan terkendali.",
+        "requiresRCA": true,
+        "refactorTd": 8,
+        "effects": {
+          "uptime": 10,
+          "trust": 8,
+          "morale": 2,
+          "budget": -55
+        },
+        "log": "Menyesuaikan kedalaman tiang bor hanya pada 4 titik kritis hasil uji sondir."
+      },
+      {
+        "label": "Lanjutkan Desain Awal & Tambah Grouting Permukaan",
+        "hint": "Cepat hari ini, tapi mengundang risiko keretakan struktur di masa depan.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 2,
+          "trust": 3,
+          "morale": -2,
+          "budget": -25,
+          "techDebt": 18
+        },
+        "log": "Tetap menggunakan desain tiang awal dengan tambahan grouting dangkal.",
+        "delayed": {
+          "daysLater": 4,
+          "title": "Penurunan Pilar & Teguran Konsultan Pengawas",
+          "message": "Monitoring inklinometer mendeteksi pergeseran pilar; pekerjaan struktur atas harus dibongkar sebagian.",
+          "effects": {
+            "uptime": -12,
+            "trust": -10,
+            "budget": -120
+          }
+        }
+      },
+      {
+        "label": "Ubah Desain Fondasi Total Sepanjang Bentang",
+        "hint": "Sangat konservatif dan aman, tapi memakan anggaran besar.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 9,
+          "trust": 5,
+          "morale": -4,
+          "budget": -175,
+          "techDebt": 0
+        },
+        "log": "Melakukan redesign menyeluruh fondasi jembatan di seluruh bentang."
+      }
+    ]
+  },
+  {
+    "id": "konst_steel_shortage",
+    "sector": "konstruksi_pupr",
+    "act": 1,
+    "channel": "RANTAI-PASOK",
+    "sender": "Procurement Lead • Santi Maharani",
+    "severity": "HIGH",
+    "title": "Keterlambatan Pengiriman Baja Struktur & Beton Pracetak di Pelabuhan",
+    "summary": "Kapal pengangkut girder baja tertahan cuaca buruk di pelabuhan asal selama 10 hari, mengancam jalur kritis (critical path) pemasangan bentang utama.",
+    "hasRCA": false,
+    "choices": [
+      {
+        "label": "Aktifkan Pemasok Cadangan Lokal Bersertifikat TKDN",
+        "hint": "Sedikit lebih mahal, tapi menyelamatkan jalur kritis tepat waktu.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 7,
+          "trust": 7,
+          "morale": 2,
+          "budget": -115,
+          "techDebt": 2
+        },
+        "log": "Mengamankan pasokan baja cadangan dari pabrikan lokal bersertifikat."
+      },
+      {
+        "label": "Re-Sequencing Pekerjaan Non-Kritis & Oprit Jalan",
+        "hint": "Mengoptimalkan sumber daya tanpa biaya tambahan besar.",
+        "requiresRCA": false,
+        "refactorTd": 5,
+        "effects": {
+          "uptime": 4,
+          "trust": 3,
+          "morale": 1,
+          "budget": -15
+        },
+        "log": "Mengatur ulang urutan kerja lapangan ke area oprit sambil menunggu kapal."
+      },
+      {
+        "label": "Gunakan Material Sub-Standar yang Tersedia di Gudang",
+        "hint": "Cepat terpasang, tapi berisiko gagal uji mutu laboratorium.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": -4,
+          "trust": -6,
+          "morale": -5,
+          "budget": 0,
+          "techDebt": 16
+        },
+        "log": "Memaksakan penggunaan material alternatif tanpa persetujuan penuh lab mutu.",
+        "delayed": {
+          "daysLater": 3,
+          "title": "Temuan Mutu Beton Tidak Lolos Uji Tekan",
+          "message": "Hasil uji core-drill menunjukkan kuat tekan di bawah spesifikasi sehingga wajib dibongkar.",
+          "effects": {
+            "uptime": -10,
+            "trust": -11,
+            "budget": -90
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "konst_k3_incident",
+    "sector": "konstruksi_pupr",
+    "act": 2,
+    "channel": "HSE-ZERO-ACCIDENT",
+    "sender": "Ahli K3 Utama • Teguh Iman",
+    "severity": "CRITICAL",
+    "title": "Near-Miss Crane Pengangkat Girder & Kelelahan Shift Malam",
+    "summary": "Sling crane nyaris putus saat mengangkat segmen beton 40 ton pada shift malam. Tidak ada korban jiwa, namun pekerja lapangan mulai cemas dan meminta penghentian sementara.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -20
+    },
+    "rcaResult": "Inspeksi menemukan 2 subkontraktor melewatkan checklist harian sling dan operator crane bekerja 14 jam berturut-turut.",
+    "choices": [
+      {
+        "label": "Audit K3 Menyeluruh, Ganti Sling & Batasi Jam Shift (RCA)",
+        "hint": "Memulihkan kepercayaan pekerja dan menjaga standar Zero Accident.",
+        "requiresRCA": true,
+        "cancelPending": 1,
+        "effects": {
+          "uptime": 7,
+          "trust": 9,
+          "morale": 10,
+          "budget": -45,
+          "techDebt": -6
+        },
+        "log": "Menetapkan safety stand-down, mengganti seluruh sling, dan merotasi operator."
+      },
+      {
+        "label": "Tegur Mandor & Lanjutkan Pengangkatan Malam Ini",
+        "hint": "Jadwal dikejar, namun moral pekerja anjlok dan berisiko fatal.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 2,
+          "trust": -4,
+          "morale": -15,
+          "budget": 0,
+          "techDebt": 15
+        },
+        "log": "Memaksa pekerjaan pengangkatan tetap berjalan tanpa audit K3 menyeluruh.",
+        "delayed": {
+          "daysLater": 3,
+          "title": "Mogok Kerja & Sidak Pengawas Ketenagakerjaan",
+          "message": "Pekerja menolak naik ke perancah dan pengawas K3 daerah menjatuhkan sanksi penghentian sementara.",
+          "effects": {
+            "uptime": -11,
+            "trust": -10,
+            "morale": -8
+          }
+        }
+      },
+      {
+        "label": "Sewa Mobile Crane Tambahan dari Vendor Tier-1",
+        "hint": "Cepat aman secara teknis, biaya sewa cukup besar.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 8,
+          "trust": 6,
+          "morale": 4,
+          "budget": -135,
+          "techDebt": 0
+        },
+        "log": "Mendatangkan crane pengganti bersertifikat dari vendor utama."
+      }
+    ]
+  },
+  {
+    "id": "konst_addendum_escalation",
+    "sector": "konstruksi_pupr",
+    "act": 2,
+    "channel": "KONTRAK-PPK",
+    "sender": "Contract Engineer • Yoga Pratama",
+    "severity": "HIGH",
+    "title": "Klaim Eskalasi Harga Material & Addendum Kontrak Subkon",
+    "summary": "Kenaikan harga aspal dan solar industri membuat 3 subkontraktor utama mengajukan klaim penyesuaian harga dan mengancam memperlambat progres fisik.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -1,
+      "budget": -20
+    },
+    "rcaResult": "Formula Contract Price Adjustment (CPA) sebenarnya hanya berlaku untuk 2 item utama yang volumenya di atas ambang batas kontrak.",
+    "choices": [
+      {
+        "label": "Negosiasi Addendum Terbatas Berbasis Formula CPA (RCA)",
+        "hint": "Adil bagi subkon dan aman dari temuan auditor.",
+        "requiresRCA": true,
+        "refactorTd": 10,
+        "effects": {
+          "uptime": 6,
+          "trust": 9,
+          "morale": 6,
+          "budget": -55
+        },
+        "log": "Menyepakati addendum terbatas menggunakan formula eskalasi resmi kontrak."
+      },
+      {
+        "label": "Setujui Penuh Semua Klaim Subkontraktor",
+        "hint": "Lapangan langsung lancar, tapi menguras anggaran proyek.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 7,
+          "trust": -3,
+          "morale": 8,
+          "budget": -160,
+          "techDebt": 4
+        },
+        "log": "Menyetujui seluruh klaim kenaikan harga untuk mempercepat pekerjaan."
+      },
+      {
+        "label": "Tolak Total & Ancam Denda Keterlambatan",
+        "hint": "Anggaran aman di atas kertas, tapi subkontraktor mogok perlahan.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": -5,
+          "trust": 2,
+          "morale": -12,
+          "budget": 0,
+          "techDebt": 10
+        },
+        "log": "Menolak seluruh permohonan penyesuaian harga dan menerbitkan surat peringatan."
+      }
+    ]
+  },
+  {
+    "id": "konst_bpkp_audit",
+    "sector": "konstruksi_pupr",
+    "act": 3,
+    "channel": "PENGAWASAN-BPKP",
+    "sender": "Inspektorat & BPKP • Tim Pemeriksa",
+    "severity": "HIGH",
+    "title": "Pemeriksaan Fisik & Administrasi Kontrak Oleh BPKP",
+    "summary": "Tim auditor memeriksa kesesuaian volume terpasang (back-up data), dokumen CCO (Contract Change Order), dan bukti uji mutu sebelum termin akhir dicairkan.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -1,
+      "budget": -20
+    },
+    "rcaResult": "Volume fisik sesuai gambar, namun 6 berita acara perubahan lapangan (Variation Order) belum ditandatangani lengkap oleh konsultan supervisi.",
+    "choices": [
+      {
+        "label": "Lengkapi Berita Acara & Rekonsiliasi As-Built Drawing (RCA)",
+        "hint": "Lolos audit bersih dan memperlancar pencairan termin.",
+        "requiresRCA": true,
+        "refactorTd": 8,
+        "cancelPending": 1,
+        "effects": {
+          "uptime": 5,
+          "trust": 12,
+          "morale": 3,
+          "budget": -25
+        },
+        "log": "Melakukan rekonsiliasi as-built drawing dan melengkapi tanda tangan CCO."
+      },
+      {
+        "label": "Sewa Tim Quantity Surveyor Eksternal untuk Pemberkasan Kilat",
+        "hint": "Cepat selesai dengan biaya tambahan.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 2,
+          "trust": 8,
+          "morale": 2,
+          "budget": -110,
+          "techDebt": 0
+        },
+        "log": "Menugaskan konsultan QS tambahan untuk merapikan dokumen audit."
+      },
+      {
+        "label": "Tunda Penyerahan Dokumen hingga Bulan Depan",
+        "hint": "Termin tertahan dan memicu kecurigaan tata kelola.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 0,
+          "trust": -12,
+          "morale": -4,
+          "budget": -40,
+          "techDebt": 6
+        },
+        "log": "Menunda penyerahan berkas verifikasi ke tim pemeriksa."
+      }
+    ]
+  },
+  {
+    "id": "konst_pho_load_test",
+    "sector": "konstruksi_pupr",
+    "act": 3,
+    "channel": "SERAH-TERIMA-PHO",
+    "sender": "Komite Keamanan Jembatan • PUPR",
+    "severity": "CRITICAL",
+    "title": "Uji Beban Statis-Dinamis & Serah Terima Pertama (PHO)",
+    "summary": "Menjelang Provisional Hand Over (PHO), 24 truk bermuatan penuh disiapkan untuk uji lendutan struktur utama di bawah pengawasan komite teknis nasional.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -25
+    },
+    "rcaResult": "Sensor strain-gauge menunjukkan semua bentang dalam batas aman, hanya expansion joint sisi barat yang perlu penyetelan ulang baut pengunci.",
+    "choices": [
+      {
+        "label": "Setel Ulang Expansion Joint & Jalankan Uji Beban Penuh (RCA)",
+        "hint": "PHO disetujui tanpa catatan cacat mutu mayor.",
+        "requiresRCA": true,
+        "cancelPending": true,
+        "effects": {
+          "uptime": 12,
+          "trust": 12,
+          "morale": 5,
+          "budget": -35,
+          "techDebt": -8
+        },
+        "log": "Menyetel ulang expansion joint dan menuntaskan uji beban PHO dengan hasil memuaskan."
+      },
+      {
+        "label": "Ajukan PHO Parsial Sambil Perbaiki Cacat Minor (Defect List)",
+        "hint": "Serah terima jalan, namun menyisakan kewajiban perbaikan pasca-PHO.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 5,
+          "trust": 4,
+          "morale": 1,
+          "budget": -20,
+          "techDebt": 6
+        },
+        "log": "Menyepakati daftar cacat minor (defect list) untuk diselesaikan selama masa pemeliharaan."
+      },
+      {
+        "label": "Percepat Uji Beban dengan Mengurangi Titik Pengukuran",
+        "hint": "Berisiko ditolak oleh komite teknis nasional.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": -7,
+          "trust": -10,
+          "morale": -4,
+          "budget": -15,
+          "techDebt": 12
+        },
+        "log": "Mengurangi jumlah titik pembacaan sensor selama uji beban.",
+        "delayed": {
+          "daysLater": 2,
+          "title": "Uji Beban Ulang Diperintahkan Komite",
+          "message": "Komite teknis membatalkan berita acara uji karena data sensor tidak lengkap.",
+          "effects": {
+            "uptime": -8,
+            "trust": -9,
+            "budget": -70
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "kem_interministry_sync",
+    "sector": "kementerian_publik",
+    "act": 1,
+    "channel": "KOORDINASI-LINTAS-KL",
+    "sender": "Sekretariat Bersama • Kemenko",
+    "severity": "HIGH",
+    "title": "Tumpang Tindih Juknis Antar-Kementerian & Pemerintah Daerah",
+    "summary": "Pelaksanaan program nasional di 38 provinsi terhambat karena format pelaporan Kementerian A berbeda dengan aturan verifikasi anggaran di Pemda.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -1,
+      "budget": -20
+    },
+    "rcaResult": "80% kolom data sebenarnya identik; hanya dibutuhkan Surat Edaran Bersama (SEB) pemetaan kode rekening agar Pemda berani mencairkan dana.",
+    "choices": [
+      {
+        "label": "Terbitkan Matriks Pemetaan & Surat Edaran Bersama (RCA)",
+        "hint": "Menyatukan langkah pusat dan daerah tanpa mengubah regulasi induk.",
+        "requiresRCA": true,
+        "refactorTd": 8,
+        "effects": {
+          "uptime": 9,
+          "trust": 10,
+          "morale": 4,
+          "budget": -25
+        },
+        "log": "Menerbitkan matriks harmonisasi Juknis lintas K/L dan Pemda."
+      },
+      {
+        "label": "Minta Pemda Mengikuti Format Pusat Secara Sepihak",
+        "hint": "Cepat di kertas, tapi kepala daerah menunda eksekusi karena takut temuan.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 2,
+          "trust": -9,
+          "morale": -3,
+          "budget": 0,
+          "techDebt": 12
+        },
+        "log": "Menginstruksikan daerah menyesuaikan diri tanpa payung surat edaran bersama.",
+        "delayed": {
+          "daysLater": 3,
+          "title": "Penyerapan Anggaran Daerah Stagnan",
+          "message": "Belasan Pemda menahan penyaluran karena ragu terhadap dasar hukum pelaporan.",
+          "effects": {
+            "uptime": -7,
+            "trust": -9
+          }
+        }
+      },
+      {
+        "label": "Bentuk Tim Pendampingan Pusat ke Seluruh Provinsi",
+        "hint": "Efektif membantu daerah, namun biaya perjalanan dinas tinggi.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 7,
+          "trust": 7,
+          "morale": -3,
+          "budget": -130,
+          "techDebt": 2
+        },
+        "log": "Mengirimkan tim asistensi teknis ke seluruh pemerintah daerah."
+      }
+    ]
+  },
+  {
+    "id": "kem_3t_logistics",
+    "sector": "kementerian_publik",
+    "act": 1,
+    "channel": "DISTRIBUSI-3T",
+    "sender": "Koordinator Wilayah Timur • Andi Makkasau",
+    "severity": "HIGH",
+    "title": "Hambatan Distribusi Logistik Program ke Wilayah Kepulauan 3T",
+    "summary": "Gelombang tinggi di perairan timur menunda kapal perintis pembawa perlengkapan layanan publik ke 22 kecamatan terpencil menjelang batas pelaporan triwulan.",
+    "hasRCA": false,
+    "choices": [
+      {
+        "label": "Gandeng Armada Udara Perintis & PT Pos/BUMN Logistik",
+        "hint": "Tepat waktu menjangkau wilayah 3T dengan biaya pengiriman ekstra.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 8,
+          "trust": 10,
+          "morale": 3,
+          "budget": -145,
+          "techDebt": 0
+        },
+        "log": "Mengalihkan distribusi kritis wilayah 3T melalui jalur udara perintis dan BUMN."
+      },
+      {
+        "label": "Optimalkan Stok Penyangga dari Kabupaten Terdekat",
+        "hint": "Hemat dan cepat, butuh rekonsiliasi stok antar-wilayah.",
+        "requiresRCA": false,
+        "refactorTd": 5,
+        "effects": {
+          "uptime": 6,
+          "trust": 5,
+          "morale": 2,
+          "budget": -45
+        },
+        "log": "Melakukan realokasi stok penyangga dari gudang kabupaten terdekat."
+      },
+      {
+        "label": "Tunggu Cuaca Membaik & Geser Jadwal Wilayah 3T",
+        "hint": "Hemat anggaran, tapi ketimpangan layanan daerah 3T disorot media.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": -4,
+          "trust": -10,
+          "morale": 0,
+          "budget": 0,
+          "techDebt": 8
+        },
+        "log": "Menunda pengiriman ke wilayah 3T hingga jadwal kapal reguler kembali normal."
+      }
+    ]
+  },
+  {
+    "id": "kem_beneficiary_dedup",
+    "sector": "kementerian_publik",
+    "act": 2,
+    "channel": "VERIFIKASI-DATA",
+    "sender": "Direktur Data & DTKS • Dr. Rina Kusuma",
+    "severity": "CRITICAL",
+    "title": "Temuan 18.000 NIK Ganda & Penerima Tidak Padan Dukcapil",
+    "summary": "Sebelum pencairan bantuan tahap kedua, hasil pemadanan data menunjukkan ribuan NIK ganda dan penerima yang sudah pindah domisili atau meninggal dunia.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -25
+    },
+    "rcaResult": "Duplikasi berasal dari unggahan manual kelurahan yang belum terhubung ke API verifikasi NIK real-time sebelum cut-off.",
+    "choices": [
+      {
+        "label": "Bersihkan Data dengan Pemadanan Dukcapil & Buka Masa Sanggah (RCA)",
+        "hint": "Tepat sasaran, transparan, dan mengurangi risiko temuan BPK.",
+        "requiresRCA": true,
+        "refactorTd": 10,
+        "cancelPending": 1,
+        "effects": {
+          "uptime": 9,
+          "trust": 11,
+          "morale": 2,
+          "budget": -35
+        },
+        "log": "Menjalankan pembersihan NIK via Dukcapil dan membuka kanal sanggah daerah."
+      },
+      {
+        "label": "Cairkan Semua Dulu Lalu Audit Belakang Hari",
+        "hint": "Cepat tersalurkan, namun sangat rawan menjadi temuan kerugian negara.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 4,
+          "trust": -5,
+          "morale": 1,
+          "budget": -20,
+          "techDebt": 20
+        },
+        "log": "Mencairkan bantuan sebelum pembersihan data tuntas.",
+        "delayed": {
+          "daysLater": 4,
+          "title": "Temuan Penyaluran Tidak Tepat Sasaran oleh BPK",
+          "message": "Audit menemukan penyaluran ganda yang wajib dikembalikan ke kas negara.",
+          "effects": {
+            "uptime": -8,
+            "trust": -15,
+            "budget": -110
+          }
+        }
+      },
+      {
+        "label": "Bekukan Sementara Seluruh Pencairan Provinsi Terdampak",
+        "hint": "Aman secara administrasi, namun warga yang berhak ikut tertunda.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 5,
+          "trust": -10,
+          "morale": -3,
+          "budget": 0,
+          "techDebt": 3
+        },
+        "log": "Menangguhkan pencairan provinsi terdampak hingga verifikasi manual selesai."
+      }
+    ]
+  },
+  {
+    "id": "kem_field_operator_readiness",
+    "sector": "kementerian_publik",
+    "act": 2,
+    "channel": "SDM-DAERAH",
+    "sender": "Kepala Biro SDM • Hendra Gunawan",
+    "severity": "MEDIUM",
+    "title": "Operator Kecamatan Kewalahan: Ribuan Berkas Menumpuk",
+    "summary": "Perubahan prosedur layanan membuat ribuan petugas verifikasi di tingkat kecamatan bingung, mengakibatkan antrean permohonan masyarakat menumpuk di loket.",
+    "hasRCA": false,
+    "choices": [
+      {
+        "label": "Gelar Klinik Bimbingan Teknis Kilat & Helpdesk Terpusat",
+        "hint": "Meningkatkan kapasitas SDM daerah dan moral pelaksana.",
+        "requiresRCA": false,
+        "refactorTd": 7,
+        "effects": {
+          "uptime": 7,
+          "trust": 7,
+          "morale": 10,
+          "budget": -65
+        },
+        "log": "Menyelenggarakan bimtek daring massal dan membuka helpdesk khusus operator kecamatan."
+      },
+      {
+        "label": "Sederhanakan Formulir Verifikasi Sementara",
+        "hint": "Antrean cepat terurai, namun kualitas kelengkapan berkas sedikit turun.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 6,
+          "trust": 4,
+          "morale": 5,
+          "budget": -10,
+          "techDebt": 8
+        },
+        "log": "Meringkas syarat verifikasi tahap awal untuk mengurai antrean loket."
+      },
+      {
+        "label": "Terbitkan Surat Teguran Kinerja ke Kepala Dinas Daerah",
+        "hint": "Menekan daerah tanpa memberi solusi, moral aparatur turun.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": -2,
+          "trust": -4,
+          "morale": -12,
+          "budget": 0,
+          "techDebt": 6
+        },
+        "log": "Mengirimkan teguran administratif atas keterlambatan verifikasi daerah."
+      }
+    ]
+  },
+  {
+    "id": "kem_dpr_bpk_hearing",
+    "sector": "kementerian_publik",
+    "act": 3,
+    "channel": "RDP-PARLEMEN-BPK",
+    "sender": "Biro Perencanaan & Keuangan • Kemenkeu/K/L",
+    "severity": "CRITICAL",
+    "title": "Rapat Dengar Pendapat DPR & Evaluasi Serapan Anggaran",
+    "summary": "Komisi terkait meminta paparan capaian output program nasional, transparansi realisasi DIPA, dan tindak lanjut rekomendasi pemeriksaan BPK secara langsung.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -1,
+      "budget": -20
+    },
+    "rcaResult": "Seluruh bukti dukung output fisik sudah terhimpun di sistem daerah, tinggal disatukan dalam ringkasan eksekutif per provinsi.",
+    "choices": [
+      {
+        "label": "Sajikan Dashboard Realisasi Terverifikasi & Peta Tindak Lanjut (RCA)",
+        "hint": "Mendapat apresiasi tinggi dari parlemen dan auditor.",
+        "requiresRCA": true,
+        "refactorTd": 8,
+        "cancelPending": true,
+        "effects": {
+          "uptime": 8,
+          "trust": 13,
+          "morale": 4,
+          "budget": -25
+        },
+        "log": "Memaparkan capaian terverifikasi per provinsi dalam RDP bersama parlemen."
+      },
+      {
+        "label": "Libatkan Konsultan Komunikasi Publik untuk Materi Paparan",
+        "hint": "Presentasi rapi dan meyakinkan, biaya cukup besar.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 3,
+          "trust": 9,
+          "morale": 2,
+          "budget": -110,
+          "techDebt": 2
+        },
+        "log": "Menyiapkan materi paparan komprehensif bersama tim konsultan."
+      },
+      {
+        "label": "Paparkan Angka Agregat Nasional Tanpa Rincian Daerah",
+        "hint": "Anggota dewan menilai laporan kurang transparan.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 1,
+          "trust": -11,
+          "morale": -3,
+          "budget": 0,
+          "techDebt": 6
+        },
+        "log": "Menyampaikan laporan agregat tingkat pusat tanpa lampiran rincian daerah."
+      }
+    ]
+  },
+  {
+    "id": "kem_national_rollout_peak",
+    "sector": "kementerian_publik",
+    "act": 3,
+    "channel": "POSKO-NASIONAL",
+    "sender": "Komite Pengarah Nasional",
+    "severity": "CRITICAL",
+    "title": "Puncak Penyaluran Serentak & Tutup Buku Program Nasional",
+    "summary": "Minggu terakhir program! Seluruh kementerian, pemda, dan bank penyalur melakukan rekonsiliasi serentak untuk memastikan 100% layanan tersalurkan akuntabel.",
+    "hasRCA": true,
+    "rcaCost": {
+      "uptime": -2,
+      "budget": -30
+    },
+    "rcaResult": "Penjadwalan gelombang rekonsiliasi per zona waktu (WIB, WITA, WIT) serta posko pengaduan terpadu mencegah penumpukan transaksi akhir.",
+    "choices": [
+      {
+        "label": "Terapkan Gelombang Zona Waktu & Posko Pengaduan Terpadu (RCA)",
+        "hint": "Penutupan program nasional berjalan tertib dan akuntabel.",
+        "requiresRCA": true,
+        "cancelPending": true,
+        "effects": {
+          "uptime": 12,
+          "trust": 12,
+          "morale": 5,
+          "budget": -35,
+          "techDebt": -8
+        },
+        "log": "Mengatur penjadwalan rekonsiliasi per zona waktu dan mengaktifkan posko terpadu."
+      },
+      {
+        "label": "Aktifkan Posko 24 Jam Penuh dengan Lembur Nasional",
+        "hint": "Target tercapai, tetapi menguras anggaran dan stamina aparatur.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": 9,
+          "trust": 9,
+          "morale": -9,
+          "budget": -155,
+          "techDebt": 3
+        },
+        "log": "Membuka posko komando 24 jam penuh hingga tutup buku selesai."
+      },
+      {
+        "label": "Biarkan Daerah Menyelesaikan Masing-Masing Sesuai Batas Waktu",
+        "hint": "Risiko keterlambatan pelaporan dan backlog temuan tinggi.",
+        "requiresRCA": false,
+        "effects": {
+          "uptime": -6,
+          "trust": -7,
+          "morale": 1,
+          "budget": -20,
+          "techDebt": 12
+        },
+        "log": "Menyerahkan proses tutup buku sepenuhnya ke masing-masing satuan kerja.",
+        "delayed": {
+          "daysLater": 2,
+          "title": "Backlog Rekonsiliasi Akhir Tahun",
+          "message": "Puluhan satuan kerja terlambat mengunggah berita acara serah terima.",
+          "effects": {
+            "uptime": -7,
+            "trust": -9,
+            "budget": -50
+          }
         }
       }
     ]
