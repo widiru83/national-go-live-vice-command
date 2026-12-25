@@ -1,0 +1,604 @@
+[
+  {
+    "id": "sso_bottleneck",
+    "act": 1,
+    "channel": "WAR-ROOM-AUTH",
+    "sender": "Ops Lead • Reza Mahendra",
+    "severity": "HIGH",
+    "title": "SSO Bottleneck: Antrean Login Nasional Tembus 40.000/menit",
+    "summary": "Pagi pertama pasca peluncuran, layanan Single Sign-On (SSO) tersendat hebat. Pengguna dari kementerian & daerah melaporkan timeout HTTP 504 saat mencoba masuk secara bersamaan.",
+    "hasRCA": true,
+    "rcaCost": { "uptime": -2, "budget": -25 },
+    "rcaResult": "Root Cause terungkap: Token introspection memukul database utama tanpa caching Redis. Setiap validasi halaman memicu 4 query berulang ke tabel session.",
+    "choices": [
+      {
+        "label": "Perbesar Kapasitas Instance & Timeout (Workaround Cepat)",
+        "hint": "Cepat pulih, tapi menguras Budget & menambah Tech Debt.",
+        "requiresRCA": false,
+        "effects": { "uptime": 7, "trust": 4, "morale": -3, "budget": -140, "techDebt": 15 },
+        "log": "Scale-out instance SSO darurat untuk meredam timeout pagi hari.",
+        "delayed": {
+          "daysLater": 3,
+          "title": "Tagihan Burst Cloud & Sesi Gantung",
+          "message": "Workaround scale-out 3 hari lalu menyebabkan lonjakan biaya cloud tak terduga dan beberapa sesi pengguna masih korup.",
+          "effects": { "uptime": -7, "budget": -95, "trust": -5 }
+        }
+      },
+      {
+        "label": "Pasang Redis Session Cache & Circuit Breaker (Solusi RCA)",
+        "hint": "Menyelesaikan bottleneck dari akarnya dengan biaya hemat.",
+        "requiresRCA": true,
+        "refactorTd": 6,
+        "effects": { "uptime": 10, "trust": 7, "morale": 2, "budget": -35, "techDebt": -4 },
+        "log": "Mengaktifkan Redis caching untuk token SSO berdasarkan hasil investigasi RCA."
+      },
+      {
+        "label": "Aktifkan Antrean Virtual (Waiting Room) Bertahap",
+        "hint": "Server aman, tapi pimpinan & publik mulai mengeluh lambat.",
+        "requiresRCA": false,
+        "effects": { "uptime": 6, "trust": -9, "morale": 2, "budget": -10, "techDebt": 2 },
+        "log": "Membatasi trafik masuk SSO dengan sistem antrean virtual."
+      }
+    ]
+  },
+  {
+    "id": "dns_propagation_drift",
+    "act": 1,
+    "channel": "NET-OPS-DNS",
+    "sender": "Infra Architect • Bagas Prakoso",
+    "severity": "MEDIUM",
+    "title": "DNS Propagation Drift di 14 Provinsi",
+    "summary": "Sebagian ISP daerah masih mengarahkan domain utama ke IP staging lama akibat TTL record yang lupa diturunkan sebelum cutover nasional.",
+    "hasRCA": true,
+    "rcaCost": { "uptime": -1, "budget": -20 },
+    "rcaResult": "Resolver lokal di 14 provinsi meng-cache NS record dengan TTL 86400 detik, sementara proxy lama tidak melakukan redirect 301 ke endpoint baru.",
+    "choices": [
+      {
+        "label": "Pasang Reverse Proxy Sementara di IP Lama (RCA)",
+        "hint": "Trafik nyasar langsung diteruskan mulus tanpa memutus pengguna daerah.",
+        "requiresRCA": true,
+        "cancelPending": 1,
+        "effects": { "uptime": 8, "trust": 6, "morale": 1, "budget": -25, "techDebt": -4 },
+        "log": "Memasang reverse proxy transparan di IP lama untuk menyelamatkan trafik daerah."
+      },
+      {
+        "label": "Kirim Imbauan Flush DNS ke Admin Daerah",
+        "hint": "Murah, tapi lambat dan memicu keluhan di media lokal.",
+        "requiresRCA": false,
+        "effects": { "uptime": 2, "trust": -7, "morale": 0, "budget": 0, "techDebt": 4 },
+        "log": "Mengedarkan panduan flush DNS manual kepada operator daerah."
+      },
+      {
+        "label": "Matikan Node Lama Total Agar ISP Memaksa Refresh",
+        "hint": "Cepat memaksa refresh, tapi pengguna daerah mengalami outage sementara.",
+        "requiresRCA": false,
+        "effects": { "uptime": -5, "trust": -4, "morale": -2, "budget": -15, "techDebt": 8 },
+        "log": "Mematikan node staging lama secara paksa untuk memicu pembaruan DNS.",
+        "delayed": {
+          "daysLater": 2,
+          "title": "Backlog Sinkronisasi Daerah",
+          "message": "Operator daerah yang sempat terputus melakukan upload ulang serentak dan memicu lonjakan antrean.",
+          "effects": { "uptime": -5, "trust": -5 }
+        }
+      }
+    ]
+  },
+  {
+    "id": "sudden_feature_request",
+    "act": 1,
+    "channel": "DIREKSI-EKSEKUTIF",
+    "sender": "Staf Ahli • Dr. Hendra Wijaya",
+    "severity": "MEDIUM",
+    "title": "Permintaan Fitur Mendadak: Peta Sebaran Live untuk Rapat Besok",
+    "summary": "Di tengah upaya stabilisasi, atasan meminta dashboard visualisasi peta sebaran nasional real-time selesai besok pukul 08:00 WIB sebagai bahan paparan tingkat tinggi.",
+    "hasRCA": false,
+    "choices": [
+      {
+        "label": "Kerahkan Tim Dev Lembur Semalaman (All-Hands)",
+        "hint": "Pimpinan puas, tapi tim kelelahan dan berisiko memicu bug baru.",
+        "requiresRCA": false,
+        "effects": { "uptime": -4, "trust": 12, "morale": -14, "budget": -60, "techDebt": 14 },
+        "log": "Menyetujui permintaan fitur mendadak dengan mengorbankan jam istirahat tim.",
+        "delayed": {
+          "daysLater": 3,
+          "title": "Regresi Kode dari Rilis Tengah Malam",
+          "message": "Deployment dashboard kilat tanpa QA menyeluruh memicu error pada modul sinkronisasi data harian.",
+          "effects": { "uptime": -9, "morale": -5 }
+        }
+      },
+      {
+        "label": "Negosiasi: Sajikan Snapshot BI Eksternal Tanpa Sentuh Core",
+        "hint": "Kompromi cerdas menjaga stabilitas sistem dan kepercayaan atasan.",
+        "requiresRCA": false,
+        "effects": { "uptime": 2, "trust": 6, "morale": 2, "budget": -30, "techDebt": 2 },
+        "log": "Menegosiasikan tampilan snapshot data via BI eksternal untuk melindungi core system."
+      },
+      {
+        "label": "Tolak Tegas Demi Change Freeze Masa Stabilisasi",
+        "hint": "Sistem sangat aman, tapi kepercayaan politik menurun tajam.",
+        "requiresRCA": false,
+        "refactorTd": 5,
+        "effects": { "uptime": 4, "trust": -13, "morale": 5, "budget": 0 },
+        "log": "Menolak permintaan fitur baru demi menjaga window stabilisasi dan merapikan codebase."
+      }
+    ]
+  },
+  {
+    "id": "legacy_etl_mismatch",
+    "act": 1,
+    "channel": "DATA-PIPELINE",
+    "sender": "Data Engineer • Tari Wulandari",
+    "severity": "HIGH",
+    "title": "Ketidakcocokan Skema ETL dari Portal Daerah Lama",
+    "summary": "Ribuan baris data dari 3 provinsi masuk dengan format tanggal DD/MM/YYYY sedangkan pipeline baru mengharapkan ISO-8601, menyebabkan job malam gagal parsial.",
+    "hasRCA": true,
+    "rcaCost": { "uptime": -1, "budget": -20 },
+    "rcaResult": "Adapter CSV legacy tidak memiliki schema validator sebelum masuk ke antrean Kafka, sehingga satu baris cacat menggagalkan satu batch berisi 5.000 rekaman.",
+    "choices": [
+      {
+        "label": "Tambahkan Schema Normalizer & Dead-Letter Queue (RCA)",
+        "hint": "Data cacat terisolasi rapi tanpa menghentikan batch utama.",
+        "requiresRCA": true,
+        "refactorTd": 8,
+        "effects": { "uptime": 7, "trust": 6, "morale": 2, "budget": -30 },
+        "log": "Menerapkan schema normalizer dan Dead-Letter Queue pada jalur ingest data."
+      },
+      {
+        "label": "Patch Cepat Regex di Production Worker",
+        "hint": "Cepat selesai, namun rapuh untuk variasi format berikutnya.",
+        "requiresRCA": false,
+        "effects": { "uptime": 4, "trust": 3, "morale": -2, "budget": -15, "techDebt": 10 },
+        "log": "Menambahkan patch regex darurat langsung di worker ingest.",
+        "delayed": {
+          "daysLater": 4,
+          "title": "Silent Data Truncation pada Laporan",
+          "message": "Patch regex memotong beberapa field catatan panjang dan memicu keluhan akurasi laporan.",
+          "effects": { "trust": -8, "uptime": -4 }
+        }
+      },
+      {
+        "label": "Tolak Otomatis Seluruh File Format Lama",
+        "hint": "Core bersih, tetapi admin daerah memprotes keras.",
+        "requiresRCA": false,
+        "effects": { "uptime": 5, "trust": -9, "morale": 1, "budget": 0, "techDebt": 0 },
+        "log": "Memblokir file berformat non-ISO hingga daerah memperbarui ekspornya."
+      }
+    ]
+  },
+  {
+    "id": "media_viral_hoax",
+    "act": 1,
+    "channel": "HUMAS-KOMUNIKASI",
+    "sender": "Media & Humas • Dewi Kartika",
+    "severity": "HIGH",
+    "title": "Isu Viral di Media Sosial: \"Sistem Nasional Lumpuh & Data Hilang\"",
+    "summary": "Tangkapan layar error lama dari masa UAT viral di platform sosial dengan narasi kegagalan total proyek nasional. Wartawan mulai menghubungi Sekjen meminta klarifikasi resmi.",
+    "hasRCA": false,
+    "choices": [
+      {
+        "label": "Buka Public Status Page & Gelar Briefing Berbasis Data",
+        "hint": "Transparan dan efektif memulihkan kepercayaan publik.",
+        "requiresRCA": false,
+        "effects": { "uptime": 1, "trust": 12, "morale": 3, "budget": -45, "techDebt": -2 },
+        "log": "Merilis klarifikasi resmi dengan bukti metrik real-time pada public status page."
+      },
+      {
+        "label": "Kerahkan Tim Teknis Susun Bantahan Forensik Panjang",
+        "hint": "Cukup meyakinkan, tapi menyita waktu fokus tim operasional.",
+        "requiresRCA": false,
+        "effects": { "uptime": -3, "trust": 6, "morale": -5, "budget": -15, "techDebt": 4 },
+        "log": "Mengalihkan sebagian engineer untuk menyusun laporan bantahan teknis."
+      },
+      {
+        "label": "Abaikan Media Sosial & Fokus Murni ke Server",
+        "hint": "Teknis stabil, namun tekanan politik meningkat.",
+        "requiresRCA": false,
+        "effects": { "uptime": 3, "trust": -12, "morale": 1, "budget": 0, "techDebt": -2 },
+        "log": "Memilih bungkam terhadap isu viral dan fokus menjaga performa server."
+      }
+    ]
+  },
+  {
+    "id": "db_deadlock",
+    "act": 2,
+    "channel": "CORE-DATABASE",
+    "sender": "Vendor API • Kevin Tan",
+    "severity": "CRITICAL",
+    "title": "Database Deadlock di Modul Verifikasi & Pencairan",
+    "summary": "Transaksi batch pagi ini berhenti mendadak. Error log dipenuhi pesan \"Deadlock found when trying to get lock\". Ribuan berkas layanan nasional tertahan di status pending.",
+    "hasRCA": true,
+    "rcaCost": { "uptime": -3, "budget": -30 },
+    "rcaResult": "Dua worker (Modul Verifikasi & Modul Laporan Eksekutif) mengunci baris tabel yang sama dengan urutan berlawanan tanpa row-level locking strategy.",
+    "choices": [
+      {
+        "label": "Restart Cluster DB & Jalankan Ulang Batch Manual",
+        "hint": "Layanan kembali jalan sementara, risiko deadlock terulang tinggi.",
+        "requiresRCA": false,
+        "effects": { "uptime": 5, "trust": 3, "morale": -7, "budget": -45, "techDebt": 16 },
+        "log": "Melakukan restart paksa database dan rerun batch secara manual.",
+        "delayed": {
+          "daysLater": 4,
+          "title": "Deadlock Berulang & Korup Indeks",
+          "message": "Pola transaksi yang belum diperbaiki memicu deadlock kedua yang jauh lebih berat dan merusak indeks sementara.",
+          "effects": { "uptime": -10, "trust": -7, "morale": -6 }
+        }
+      },
+      {
+        "label": "Ubah Urutan Lock & Pisahkan Read-Replica Laporan (RCA)",
+        "hint": "Perbaikan arsitektural presisi yang menuntaskan deadlock.",
+        "requiresRCA": true,
+        "refactorTd": 10,
+        "cancelPending": 1,
+        "effects": { "uptime": 9, "trust": 8, "morale": 3, "budget": -40 },
+        "log": "Memisahkan query laporan ke Read-Replica dan menstandarkan urutan lock DB."
+      },
+      {
+        "label": "Matikan Sementara Fitur Laporan Real-Time",
+        "hint": "Menyelamatkan transaksi inti, namun mengurangi visibilitas pimpinan.",
+        "requiresRCA": false,
+        "effects": { "uptime": 6, "trust": -7, "morale": 2, "budget": 0, "techDebt": 3 },
+        "log": "Menonaktifkan sementara modul laporan untuk menjaga kelancaran transaksi inti."
+      }
+    ]
+  },
+  {
+    "id": "credential_leak",
+    "act": 2,
+    "channel": "SOC-SECURITY",
+    "sender": "CISO / Security Lead • Nadia Larasati",
+    "severity": "CRITICAL",
+    "title": "Kebocoran Kredensial API Staging di Repositori Publik",
+    "summary": "Tim intelijen siber mendeteksi potongan API key dari salah satu sub-vendor yang tidak sengaja terunggah ke GitHub publik. Ada dugaan key tersebut memiliki akses ke environment produksi.",
+    "hasRCA": true,
+    "rcaCost": { "uptime": -2, "budget": -35 },
+    "rcaResult": "Key tersebut masih aktif untuk membaca endpoint lampiran lama di Object Storage yang terhubung ke bucket data pengguna.",
+    "choices": [
+      {
+        "label": "Biarkan Sambil Tunggu Klarifikasi Vendor Besok",
+        "hint": "Tidak mengganggu operasional hari ini, risiko ledakan sangat tinggi.",
+        "requiresRCA": false,
+        "effects": { "uptime": 2, "trust": -4, "morale": 0, "budget": 0, "techDebt": 20 },
+        "log": "Menunda tindakan isolasi kredensial sambil menunggu respons resmi vendor.",
+        "delayed": {
+          "daysLater": 3,
+          "title": "Akses Ilegal & Peringatan BSSN",
+          "message": "Kredensial yang bocor dimanfaatkan pihak luar untuk mengunduh log lampiran. Otoritas keamanan siber melayangkan teguran keras.",
+          "effects": { "uptime": -8, "trust": -16, "budget": -120 }
+        }
+      },
+      {
+        "label": "Revoke Key Spesifik & Isolasi Bucket Terdampak (RCA)",
+        "hint": "Cepat, presisi, dan tidak mematikan layanan utama.",
+        "requiresRCA": true,
+        "cancelPending": 1,
+        "effects": { "uptime": 5, "trust": 10, "morale": 2, "budget": -25, "techDebt": -7 },
+        "log": "Mencabut kredensial bocor dan memperketat IAM policy bucket berdasarkan temuan RCA."
+      },
+      {
+        "label": "Rotasi Massal Semua Secret Produksi Sekarang Juga",
+        "hint": "Sangat aman, namun menyebabkan downtime singkat di beberapa integrasi.",
+        "requiresRCA": false,
+        "effects": { "uptime": -6, "trust": 6, "morale": -4, "budget": -50, "techDebt": -4 },
+        "log": "Melakukan rotasi kredensial menyeluruh di seluruh ekosistem API."
+      }
+    ]
+  },
+  {
+    "id": "cloud_vendor_outage",
+    "act": 2,
+    "channel": "INFRA-CLOUD-STATUS",
+    "sender": "Ops Lead • Reza Mahendra",
+    "severity": "HIGH",
+    "title": "Gangguan Regional Vendor Cloud Utama (Zone-A Degraded)",
+    "summary": "Penyedia cloud utama mengalami insiden listrik & jaringan di salah satu availability zone. Sebagian microservice di Zone-A tidak merespons dan latensi meningkat drastis.",
+    "hasRCA": true,
+    "rcaCost": { "uptime": -2, "budget": -30 },
+    "rcaResult": "Layanan inti sebenarnya sudah multi-zone, hanya message broker (Kafka/Queue) yang masih single-node di Zone-A dan menjadi Single Point of Failure.",
+    "choices": [
+      {
+        "label": "Failover Penuh ke Disaster Recovery Center (DRC)",
+        "hint": "Layanan pulih total, tapi menguras biaya operasional DRC.",
+        "requiresRCA": false,
+        "effects": { "uptime": 7, "trust": 7, "morale": -4, "budget": -150, "techDebt": 5 },
+        "log": "Mengalihkan seluruh trafik produksi ke Disaster Recovery Center."
+      },
+      {
+        "label": "Migrasi Cepat Node Broker ke Zone-B yang Sehat (RCA)",
+        "hint": "Solusi presisi dengan biaya minimal dan downtime rendah.",
+        "requiresRCA": true,
+        "refactorTd": 8,
+        "effects": { "uptime": 9, "trust": 6, "morale": 2, "budget": -35 },
+        "log": "Memindahkan message broker ke availability zone yang sehat berdasarkan RCA."
+      },
+      {
+        "label": "Tunggu SLA Vendor Pulih & Pasang Status Maintenance",
+        "hint": "Hemat biaya, tapi kepercayaan publik turun jika molor.",
+        "requiresRCA": false,
+        "effects": { "uptime": -6, "trust": -10, "morale": 1, "budget": 0, "techDebt": 8 },
+        "log": "Menunggu pemulihan resmi dari penyedia cloud tanpa melakukan failover."
+      }
+    ]
+  },
+  {
+    "id": "lead_engineer_burnout",
+    "act": 2,
+    "channel": "INTERNAL-ENGINEERING",
+    "sender": "Ops Lead • Reza Mahendra",
+    "severity": "HIGH",
+    "title": "Burnout Akut: Lead Engineer Mengajukan Pengunduran Diri",
+    "summary": "Setelah berminggu-minggu piket 24 jam tanpa jeda, engineer paling senior yang menguasai arsitektur inti menyampaikan bahwa tim sudah di ambang kelelahan ekstrem.",
+    "hasRCA": false,
+    "choices": [
+      {
+        "label": "Pecah Shift Ketat, Hire Kontraktor & Beri Insentif",
+        "hint": "Moral pulih signifikan dengan biaya anggaran yang besar.",
+        "requiresRCA": false,
+        "effects": { "uptime": 2, "trust": 3, "morale": 15, "budget": -135, "techDebt": -4 },
+        "log": "Memberikan insentif darurat, merotasi shift, dan menambah dukungan kontraktor."
+      },
+      {
+        "label": "Berlakukan Cooldown Operasional 2 Hari & Refactor Ringan",
+        "hint": "Moral membaik tanpa biaya besar sekaligus mengurangi utang teknis.",
+        "requiresRCA": false,
+        "refactorTd": 8,
+        "effects": { "uptime": -2, "trust": -6, "morale": 12, "budget": -10 },
+        "log": "Memberikan ruang pemulihan bagi tim inti sambil membersihkan utang kode prioritas."
+      },
+      {
+        "label": "Tekan Tim Bertahan Sampai Hari ke-30 (Push Harder)",
+        "hint": "Tidak keluar biaya, tapi berisiko memicu eksodus SDM.",
+        "requiresRCA": false,
+        "effects": { "uptime": 1, "trust": 3, "morale": -16, "budget": 0, "techDebt": 12 },
+        "log": "Memaksa tim tetap bekerja pada ritme darurat demi target jadwal.",
+        "delayed": {
+          "daysLater": 4,
+          "title": "Human Error Fatal Akibat Kelelahan",
+          "message": "Engineer yang kelelahan salah menjalankan migrasi konfigurasi produksi, memicu gangguan layanan beberapa jam.",
+          "effects": { "uptime": -10, "trust": -8, "morale": -8 }
+        }
+      }
+    ]
+  },
+  {
+    "id": "tech_debt_refactor_sprint",
+    "act": 2,
+    "channel": "ARCH-GOVERNANCE",
+    "sender": "Principal Engineer • Raka Aditya",
+    "severity": "MEDIUM",
+    "title": "Akumulasi Hotfix: Latency API Naik 35% Secara Perlahan",
+    "summary": "Belasan hotfix darurat sejak minggu pertama meninggalkan memory leak dan query N+1 di layanan inti. Belum lumpuh, tapi alarm latensi mulai menyala setiap jam sibuk.",
+    "hasRCA": true,
+    "rcaCost": { "uptime": -1, "budget": -20 },
+    "rcaResult": "Profiling menunjukkan 3 endpoint paling padat melakukan serialisasi JSON berulang dan memicu garbage collection pause tiap 40 detik.",
+    "choices": [
+      {
+        "label": "Jalankan Refactor Terarah & Bersihkan Antrean Risiko (RCA)",
+        "hint": "Menurunkan Tech Debt drastis dan menetralkan efek tunda aktif.",
+        "requiresRCA": true,
+        "refactorTd": 16,
+        "cancelPending": true,
+        "effects": { "uptime": 7, "trust": 4, "morale": 4, "budget": -45 },
+        "log": "Menjalankan refactor terarah berdasarkan profiling dan menutup celah risiko tunda."
+      },
+      {
+        "label": "Jadwalkan Auto-Restart Pod Setiap 2 Jam",
+        "hint": "Menutupi gejala memory leak tanpa menyentuh akar masalah.",
+        "requiresRCA": false,
+        "effects": { "uptime": 3, "trust": 1, "morale": -2, "budget": -15, "techDebt": 10 },
+        "log": "Mengaktifkan cron restart pod berkala untuk meredam memory leak.",
+        "delayed": {
+          "daysLater": 3,
+          "title": "Sesi Pengguna Terputus Saat Rolling Restart",
+          "message": "Restart agresif di jam sibuk memutus upload berkas pengguna dan memicu keluhan massal.",
+          "effects": { "uptime": -6, "trust": -7 }
+        }
+      },
+      {
+        "label": "Tunda Refactor Hingga Setelah Hari ke-30",
+        "hint": "Fokus fitur berjalan, namun risiko system drift meningkat.",
+        "requiresRCA": false,
+        "effects": { "uptime": -2, "trust": 2, "morale": 1, "budget": 0, "techDebt": 8 },
+        "log": "Menunda pembersihan utang teknis demi mempertahankan ritme operasional."
+      }
+    ]
+  },
+  {
+    "id": "ddos_attack",
+    "act": 3,
+    "channel": "NET-OPS-ALERT",
+    "sender": "SOC Analyst • Arman Fauzi",
+    "severity": "CRITICAL",
+    "title": "Serangan DDoS Layer-7 dari Ribuan IP Luar Negeri",
+    "summary": "Sistem monitoring mendeteksi lonjakan trafik sintetis sebesar 80 Gbps yang menargetkan endpoint pencarian publik. Bandwidth mulai penuh dan pengguna sah ikut terdampak.",
+    "hasRCA": true,
+    "rcaCost": { "uptime": -3, "budget": -40 },
+    "rcaResult": "Serangan menyamar sebagai bot browser valid dengan pola header berulang pada satu route pencarian yang tidak dilindungi rate-limit.",
+    "choices": [
+      {
+        "label": "Aktifkan Mode Anti-DDoS Darurat Premium (High Cost)",
+        "hint": "Trafik jahat terblokir instan, namun sangat mahal.",
+        "requiresRCA": false,
+        "effects": { "uptime": 8, "trust": 6, "morale": 1, "budget": -165, "techDebt": 2 },
+        "log": "Mengaktifkan layanan scrubbing DDoS darurat dari penyedia CDN."
+      },
+      {
+        "label": "Terapkan WAF Custom Rule & Geo-Rate Limit Presisi (RCA)",
+        "hint": "Hemat biaya dan efektif menghalau pola bot spesifik.",
+        "requiresRCA": true,
+        "refactorTd": 5,
+        "effects": { "uptime": 10, "trust": 8, "morale": 3, "budget": -30 },
+        "log": "Memblokir pola serangan Layer-7 secara presisi lewat aturan WAF khusus."
+      },
+      {
+        "label": "Blokir Seluruh Trafik Internasional Sementara",
+        "hint": "Cepat memulihkan lokal, namun mengganggu mitra & diaspora.",
+        "requiresRCA": false,
+        "effects": { "uptime": 6, "trust": -8, "morale": 2, "budget": -15, "techDebt": 4 },
+        "log": "Memutus sementara akses dari IP luar negeri untuk menekan beban DDoS."
+      }
+    ]
+  },
+  {
+    "id": "surprise_audit",
+    "act": 3,
+    "channel": "SEKRETARIAT-JENDERAL",
+    "sender": "Sekjen • Drs. Surya Pratama",
+    "severity": "MEDIUM",
+    "title": "Audit Mendadak: Inspektorat & BGN Minta Bukti Kepatuhan",
+    "summary": "Tim pemeriksa datang tanpa pemberitahuan panjang dan meminta dokumentasi log akses, SLA uptime, serta jejak keputusan perubahan sistem sejak Hari pertama Go-Live.",
+    "hasRCA": true,
+    "rcaCost": { "uptime": -1, "budget": -20 },
+    "rcaResult": "Sebagian besar log sebenarnya lengkap, namun terdapat celah pencatatan pada perubahan cepat (hotfix) yang belum ditautkan ke nomor tiket persetujuan.",
+    "choices": [
+      {
+        "label": "Sewa Konsultan Kepatuhan untuk Rapikan Dokumen Kilat",
+        "hint": "Hasil rapi & aman secara politik, biaya cukup tinggi.",
+        "requiresRCA": false,
+        "effects": { "uptime": 0, "trust": 9, "morale": 2, "budget": -115, "techDebt": 0 },
+        "log": "Menggandeng konsultan independen untuk mempercepat pemenuhan dokumen audit."
+      },
+      {
+        "label": "Sajikan Jejak Log Otomatis & Rekonsiliasi Hotfix (RCA)",
+        "hint": "Transparan, akurat, dan menumbuhkan kepercayaan tinggi.",
+        "requiresRCA": true,
+        "refactorTd": 6,
+        "effects": { "uptime": 3, "trust": 12, "morale": 3, "budget": -20 },
+        "log": "Menyerahkan bukti log terverifikasi dan catatan perubahan lengkap kepada auditor."
+      },
+      {
+        "label": "Minta Penundaan Jadwal Audit 1 Minggu",
+        "hint": "Mengulur waktu teknis, tetapi menimbulkan kecurigaan pimpinan.",
+        "requiresRCA": false,
+        "effects": { "uptime": 2, "trust": -11, "morale": 0, "budget": 0, "techDebt": 5 },
+        "log": "Mengajukan penundaan jadwal pemeriksaan audit kepatuhan."
+      }
+    ]
+  },
+  {
+    "id": "payment_gateway_timeout",
+    "act": 3,
+    "channel": "FINTECH-GATEWAY",
+    "sender": "Integration Lead • Farah Nabila",
+    "severity": "CRITICAL",
+    "title": "Timeout Massal Payment & Disbursement Gateway",
+    "summary": "Mitra perbankan nasional mengalami lonjakan latensi 18 detik per transaksi, membuat worker pembayaran menggantung dan berpotensi memicu transaksi ganda.",
+    "hasRCA": true,
+    "rcaCost": { "uptime": -2, "budget": -30 },
+    "rcaResult": "Idempotency key tidak dikirim pada retry otomatis ketika HTTP timeout terjadi di detik ke-10.",
+    "choices": [
+      {
+        "label": "Aktifkan Idempotency Key & Circuit Breaker Bank (RCA)",
+        "hint": "Mencegah transaksi ganda sekaligus membersihkan antrean error.",
+        "requiresRCA": true,
+        "cancelPending": 1,
+        "effects": { "uptime": 9, "trust": 9, "morale": 2, "budget": -35, "techDebt": -5 },
+        "log": "Mengaktifkan idempotency key ketat dan circuit breaker pada konektor perbankan."
+      },
+      {
+        "label": "Naikkan Timeout Worker Jadi 60 Detik",
+        "hint": "Mengurangi error sesaat, tapi berisiko menghabiskan thread pool.",
+        "requiresRCA": false,
+        "effects": { "uptime": 3, "trust": 2, "morale": -3, "budget": -20, "techDebt": 12 },
+        "log": "Memperpanjang batas timeout konektor pembayaran menjadi 60 detik.",
+        "delayed": {
+          "daysLater": 2,
+          "title": "Thread Pool Exhaustion di Layanan Keuangan",
+          "message": "Koneksi menggantung selama 60 detik membuat seluruh layanan pencairan melambat drastis.",
+          "effects": { "uptime": -9, "trust": -7 }
+        }
+      },
+      {
+        "label": "Alihkan Pencairan ke Mode Batch Malam Hari",
+        "hint": "Aman dari duplikasi, tapi pengguna menunggu hingga malam.",
+        "requiresRCA": false,
+        "effects": { "uptime": 5, "trust": -8, "morale": 1, "budget": -10, "techDebt": 2 },
+        "log": "Mengubah pemrosesan pembayaran real-time menjadi batch terjadwal."
+      }
+    ]
+  },
+  {
+    "id": "tls_cert_expiry_panic",
+    "act": 3,
+    "channel": "SEC-INFRA-OPS",
+    "sender": "CISO / Security Lead • Nadia Larasati",
+    "severity": "HIGH",
+    "title": "Peringatan H-24 Jam Sertifikat TLS Wildcard Nasional Kedaluwarsa",
+    "summary": "Monitoring sertifikat mendeteksi bahwa sertifikat TLS wildcard untuk subdomain layanan daerah akan kedaluwarsa besok malam dan auto-renewal ACME gagal karena perubahan firewall.",
+    "hasRCA": true,
+    "rcaCost": { "uptime": -1, "budget": -15 },
+    "rcaResult": "Aturan WAF memblokir challenge HTTP-01 dari Let's Encrypt; perpanjangan harus menggunakan DNS-01 challenge atau sertifikat komersial cadangan.",
+    "choices": [
+      {
+        "label": "Otomatiskan DNS-01 Renewal & Uji Staging (RCA)",
+        "hint": "Selesai permanen tanpa downtime dan mengurangi utang konfigurasi.",
+        "requiresRCA": true,
+        "refactorTd": 7,
+        "effects": { "uptime": 6, "trust": 7, "morale": 2, "budget": -20 },
+        "log": "Memperbaiki otomasi renewal TLS melalui jalur DNS-01."
+      },
+      {
+        "label": "Beli Sertifikat Komersial Darurat & Pasang Manual",
+        "hint": "Cepat aman, biaya lebih tinggi.",
+        "requiresRCA": false,
+        "effects": { "uptime": 5, "trust": 5, "morale": -2, "budget": -90, "techDebt": 3 },
+        "log": "Membeli dan memasang sertifikat TLS komersial secara manual di load balancer."
+      },
+      {
+        "label": "Buka Sementara Port 80 Publik Tanpa Filter WAF",
+        "hint": "Berhasil memperpanjang sertifikat, tapi membuka celah sementara.",
+        "requiresRCA": false,
+        "effects": { "uptime": 2, "trust": -4, "morale": 0, "budget": 0, "techDebt": 10 },
+        "log": "Melonggarkan aturan firewall sementara demi lolos validasi sertifikat.",
+        "delayed": {
+          "daysLater": 2,
+          "title": "Scanning Bot Memanfaatkan Port Terbuka",
+          "message": "Log keamanan mencatat percobaan eksploitasi ke endpoint lama saat firewall dilonggarkan.",
+          "effects": { "trust": -8, "budget": -45 }
+        }
+      }
+    ]
+  },
+  {
+    "id": "national_peak_load",
+    "act": 3,
+    "channel": "NATIONAL-COMMAND",
+    "sender": "Stakeholder / BGN • Komite Nasional",
+    "severity": "CRITICAL",
+    "title": "Puncak Beban Trafik Nasional: 10 Juta Akses Bersamaan",
+    "summary": "Hari penentuan tiba! Seluruh layanan daerah serentak melakukan pelaporan dan pencairan tahap puncak. Beban CPU cluster menyentuh 88% dan semua mata tertuju pada Command Room.",
+    "hasRCA": true,
+    "rcaCost": { "uptime": -2, "budget": -35 },
+    "rcaResult": "Kombinasi pre-warming cache dan pembatasan ekspor CSV berat ke luar jam sibuk mampu menurunkan beban CPU hingga 35% seketika.",
+    "choices": [
+      {
+        "label": "Deploy Semua Cadangan Infrastruktur & Standby Penuh",
+        "hint": "Peluang sukses tinggi, menguras sisa anggaran & tenaga tim.",
+        "requiresRCA": false,
+        "effects": { "uptime": 9, "trust": 10, "morale": -8, "budget": -175, "techDebt": 4 },
+        "log": "Mengerahkan seluruh kapasitas infrastruktur cadangan untuk menghadapi beban puncak."
+      },
+      {
+        "label": "Pre-Warm Cache & Jadwalkan Ulang Ekspor Berat (RCA)",
+        "hint": "Eksekusi puncak paling elegan, hemat biaya & menjaga stabilitas.",
+        "requiresRCA": true,
+        "refactorTd": 8,
+        "cancelPending": true,
+        "effects": { "uptime": 12, "trust": 11, "morale": 4, "budget": -35 },
+        "log": "Menerapkan optimasi beban puncak presisi berdasarkan temuan investigasi RCA."
+      },
+      {
+        "label": "Biarkan Auto-Scaling Bekerja & Berharap Aman",
+        "hint": "Risiko lonjakan error rate tinggi jika Technical Debt menumpuk.",
+        "requiresRCA": false,
+        "effects": { "uptime": -6, "trust": -5, "morale": 1, "budget": -40, "techDebt": 10 },
+        "log": "Mengandalkan mekanisme auto-scaling standar tanpa intervensi tambahan.",
+        "delayed": {
+          "daysLater": 2,
+          "title": "Antrean Error Pasca Puncak Beban",
+          "message": "Lonjakan beban puncak meninggalkan backlog transaksi gagal yang menuntut rekonsiliasi darurat.",
+          "effects": { "uptime": -8, "trust": -7, "budget": -60 }
+        }
+      }
+    ]
+  }
+]

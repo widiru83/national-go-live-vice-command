@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NATIONAL GO-LIVE: VICE COMMAND</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            vice: {
+              bg: '#0b0318',
+              purple: '#120624',
+              magenta: '#ff2a85',
+              coral: '#ff7b54',
+              cyan: '#00f0ff',
+              amber: '#ffb703',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="./css/vice.css" />
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-vice-magenta/40 selection:text-white">
+  <div class="scanlines"></div>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#0b0318]/85 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-vice-magenta/25 via-vice-coral/20 to-vice-cyan/25 border border-vice-cyan/40 flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(0,240,255,0.2)]">
+          <span class="w-3 h-3 rounded-full bg-vice-cyan animate-pulse" id="header-status-dot"></span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display text-base sm:text-lg font-bold tracking-wide text-white uppercase leading-none">
+              NATIONAL GO-LIVE: <span class="text-transparent bg-clip-text bg-gradient-to-r from-vice-cyan via-vice-magenta to-vice-coral">VICE COMMAND</span>
+            </h1>
+          </div>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-widest uppercase bg-vice-magenta/20 border border-vice-magenta/50 text-vice-magenta">
+              <span class="w-1.5 h-1.5 rounded-full bg-vice-magenta animate-ping"></span>
+              VICE COMMAND // LIVE
+            </span>
+            <span class="text-[11px] font-mono text-slate-400 hidden sm:inline" id="act-label">Act I: Stabilization</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-1.5">
+          <span class="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Hari</span>
+          <span class="text-sm font-mono font-bold text-white" id="day-counter">1 / 30</span>
+        </div>
+
+        <div id="overall-status-badge" class="px-3 py-1.5 rounded-xl border text-xs font-mono font-bold tracking-wider bg-vice-cyan/15 border-vice-cyan/50 text-vice-cyan">
+          STABLE
+        </div>
+
+        <button id="audio-toggle-btn" type="button" title="Toggle Suara Notifikasi"
+          class="px-3 py-1.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-mono text-slate-200 flex items-center gap-1.5 transition-all">
+          <span id="audio-icon">🔊</span>
+          <span id="audio-label" class="hidden sm:inline">SFX ON</span>
+        </button>
+
+        <button id="reset-open-btn" type="button"
+          class="px-3 py-1.5 rounded-xl border border-vice-magenta/40 bg-vice-magenta/10 hover:bg-vice-magenta/25 text-xs font-mono font-semibold text-vice-magenta transition-all">
+          ↺ Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="metrics-grid"></section>
+
+    <div id="delayed-alert-banner" class="hidden rounded-2xl border border-vice-magenta/70 bg-gradient-to-r from-vice-magenta/25 via-[#1a0526]/90 to-vice-coral/20 px-4 py-3.5 flex items-start gap-3 shadow-[0_0_25px_rgba(255,42,133,0.22)] fade-in">
+      <span class="text-vice-magenta text-xl leading-none mt-0.5 animate-pulse">⚠</span>
+      <div class="flex-1">
+        <div class="text-[11px] font-mono font-bold text-vice-magenta uppercase tracking-widest">Efek Tunda Meledak // Delayed Consequence</div>
+        <p class="text-sm text-rose-100 mt-1 leading-relaxed" id="delayed-alert-text"></p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- LEFT COLUMN -->
+      <section class="lg:col-span-7 space-y-4">
+        <div id="incident-card" class="vice-card rounded-2xl overflow-hidden transition-all">
+          <div class="p-6 text-center font-mono text-xs text-slate-400">Memuat skenario krisis...</div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN -->
+      <aside class="lg:col-span-5 space-y-4">
+        <div class="vice-card vice-card-cyan rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+            <h2 class="text-xs font-mono font-bold text-white uppercase tracking-wider flex items-center gap-2">
+              <span class="text-vice-cyan">◈</span> Tren Metrik Real-Time
+            </h2>
+            <div class="flex items-center gap-3 text-[10px] font-mono">
+              <span class="flex items-center gap-1 text-vice-cyan"><span class="w-2 h-2 rounded-full bg-vice-cyan"></span>Uptime</span>
+              <span class="flex items-center gap-1 text-vice-magenta"><span class="w-2 h-2 rounded-full bg-vice-magenta"></span>Trust</span>
+              <span class="flex items-center gap-1 text-vice-amber"><span class="w-2 h-2 rounded-full bg-vice-amber"></span>Morale</span>
+            </div>
+          </div>
+          <div class="w-full h-36 relative">
+            <svg id="trend-svg" viewBox="0 0 400 130" class="w-full h-full overflow-visible" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+
+        <div class="vice-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+            <h2 class="text-xs font-mono font-bold text-white uppercase tracking-wider flex items-center gap-2">
+              <span class="text-vice-coral">◩</span> System Diagnostics
+            </h2>
+            <span class="text-[10px] font-mono text-slate-400 uppercase">Hidden Telemetry</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-black/40 border border-white/10 rounded-xl p-3">
+              <div class="text-[11px] font-mono text-slate-400">Technical Debt</div>
+              <div class="mt-1 flex items-baseline justify-between">
+                <span class="text-lg font-mono font-bold text-vice-coral" id="diag-tech-debt">10%</span>
+                <span class="text-[10px] font-mono font-bold" id="diag-debt-label">LOW</span>
+              </div>
+              <div class="w-full h-1.5 bg-white/10 rounded-full mt-2 overflow-hidden">
+                <div id="diag-debt-bar" class="h-full bg-gradient-to-r from-vice-amber to-vice-magenta transition-all duration-500" style="width: 10%"></div>
+              </div>
+            </div>
+
+            <div class="bg-black/40 border border-white/10 rounded-xl p-3">
+              <div class="text-[11px] font-mono text-slate-400">Error Rate (Est.)</div>
+              <div class="mt-1 flex items-baseline justify-between">
+                <span class="text-lg font-mono font-bold text-vice-cyan" id="diag-error-rate">0.4%</span>
+                <span class="text-[10px] font-mono font-bold" id="diag-error-label">NORMAL</span>
+              </div>
+              <div class="w-full h-1.5 bg-white/10 rounded-full mt-2 overflow-hidden">
+                <div id="diag-error-bar" class="h-full bg-vice-cyan transition-all duration-500" style="width: 8%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono text-slate-300">Risiko Efek Tunda Aktif</span>
+              <span id="diag-delayed-count" class="px-2.5 py-0.5 rounded-lg bg-white/10 text-xs font-mono font-bold text-white">0</span>
+            </div>
+            <div id="diag-delayed-nearest" class="text-[11px] font-mono text-slate-400">
+              Terdekat: Tidak ada efek tunda terjadwal.
+            </div>
+          </div>
+        </div>
+
+        <div class="vice-card rounded-2xl flex flex-col max-h-[340px]">
+          <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between shrink-0">
+            <h2 class="text-xs font-mono font-bold text-white uppercase tracking-wider flex items-center gap-2">
+              <span class="text-emerald-400">●</span> Activity Log & Keputusan
+            </h2>
+            <span class="text-[10px] font-mono text-slate-400" id="log-count">0 entries</span>
+          </div>
+          <div id="activity-log" class="p-4 space-y-3 overflow-y-auto flex-1 font-mono text-xs"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- MODAL: RESET CONFIRMATION -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="vice-card vice-card-magenta rounded-2xl max-w-sm w-full p-6 space-y-4">
+      <h3 class="font-display text-lg font-bold text-white">Reset Simulasi?</h3>
+      <p class="text-sm text-slate-300">Seluruh progres, grafik tren, log keputusan, dan efek tunda saat ini akan dihapus dan dimulai ulang dari Hari ke-1.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="reset-cancel-btn" type="button" class="px-4 py-2 rounded-xl border border-white/15 text-xs font-mono text-slate-300 hover:bg-white/10 transition-colors">Batal</button>
+        <button id="reset-confirm-btn" type="button" class="px-4 py-2 rounded-xl bg-vice-magenta hover:bg-pink-500 text-xs font-mono font-bold text-white shadow-[0_0_15px_rgba(255,42,133,0.4)] transition-all">Ya, Mulai Ulang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GAME OVER / VICTORY -->
+  <div id="endgame-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-lg flex items-center justify-center p-4">
+    <div class="vice-card vice-card-cyan rounded-2xl max-w-lg w-full p-6 space-y-5 fade-in">
+      <div class="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+        <div>
+          <div id="endgame-badge" class="inline-block px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold uppercase tracking-widest mb-2"></div>
+          <h2 id="endgame-title" class="font-display text-xl sm:text-2xl font-bold text-white"></h2>
+        </div>
+        <div class="text-right font-mono">
+          <div class="text-[10px] text-slate-400 uppercase">Hari Bertahan</div>
+          <div id="endgame-day" class="text-xl font-bold text-vice-cyan"></div>
+        </div>
+      </div>
+
+      <p id="endgame-reason" class="text-sm text-slate-300 leading-relaxed"></p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="endgame-metrics"></div>
+
+      <div class="bg-black/50 border border-white/10 rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <div class="text-[10px] font-mono text-slate-400 uppercase">Evaluasi Kepemimpinan</div>
+          <div id="endgame-rank" class="font-display text-base font-bold text-vice-cyan mt-0.5"></div>
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] font-mono text-slate-400 uppercase">Sisa Tech Debt</div>
+          <div id="endgame-debt" class="text-base font-mono font-bold text-vice-coral mt-0.5"></div>
+        </div>
+      </div>
+
+      <button id="endgame-restart-btn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-vice-magenta via-vice-coral to-vice-cyan text-slate-950 text-sm font-mono font-bold hover:opacity-95 transition-opacity shadow-[0_0_20px_rgba(0,240,255,0.3)]">
+        ↺ Mulai Siklus Baru (Hari ke-1)
+      </button>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
