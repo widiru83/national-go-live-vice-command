@@ -4,6 +4,7 @@ import { renderTrendChart } from "./chart.js";
 import {
   applyDecisionAction,
   clamp,
+  clearFieldBacklogAction,
   clearSavedState,
   createInitialState,
   getActLabel,
@@ -14,12 +15,14 @@ import {
   pickScenarioForDay,
   runRcaAction
 } from "./engine.js";
+import { SectorWorld } from "./world.js";
 
 const SCENARIOS_VERSION = "1.2.0";
 const ACTIVE_SECTOR_KEY = "vice_command_active_sector_v1";
 
 let scenarios = [];
 let state = null;
+let world = null;
 
 function getActiveSector() {
   try {
@@ -155,6 +158,19 @@ function render() {
 
   renderTrendChart(document.getElementById("trend-svg"), state);
   renderIncidentCard();
+
+  if (world) {
+    world.setScene({
+      sector: state.sector,
+      scenario: getCurrentScenario(),
+      techDebt: state.techDebt,
+      rcaDone: state.rcaDone
+    });
+    const backlogBtn = document.getElementById("world-go-backlog-btn");
+    if (backlogBtn) {
+      backlogBtn.classList.toggle("hidden", !world.backlogNode.active);
+    }
+  }
 
   document.getElementById("log-count").textContent = `${state.logs.length} entries`;
   document.getElementById("activity-log").innerHTML = state.logs.map(entry => {
@@ -326,6 +342,7 @@ function handlePerformRCA() {
   const scenario = getCurrentScenario();
   const res = runRcaAction(state, scenario);
   if (!res.changed) return;
+  if (world) world.walkToIssue();
   SFX.rcaScan();
   state = res.state;
   if (state.gameOver) SFX.gameOver();
@@ -338,6 +355,7 @@ function handleChooseOption(choiceIndex) {
   const res = applyDecisionAction(state, scenario, choiceIndex, scenarios);
   if (res.event === "none") return;
 
+  if (world) world.walkToIssue();
   SFX.click();
   state = res.state;
 
@@ -478,6 +496,13 @@ function wireEvents() {
     if (playBtn) jumpToScenario(playBtn.dataset.playScenario);
   });
 
+  document.getElementById("world-go-issue-btn")?.addEventListener("click", () => {
+    if (world) world.walkToIssue();
+  });
+  document.getElementById("world-go-backlog-btn")?.addEventListener("click", () => {
+    if (world) world.walkToBacklog();
+  });
+
   document.getElementById("reset-open-btn").addEventListener("click", openResetModal);
   document.getElementById("reset-cancel-btn").addEventListener("click", closeResetModal);
   document.getElementById("reset-confirm-btn").addEventListener("click", confirmReset);
@@ -499,6 +524,26 @@ function wireEvents() {
 
 async function init() {
   wireEvents();
+  const worldCanvas = document.getElementById("sector-world");
+  if (worldCanvas) {
+    world = new SectorWorld(worldCanvas, {
+      onReachIssue: () => {
+        SFX.incidentPing();
+        const card = document.getElementById("incident-card");
+        card?.classList.add("vice-card-cyan");
+        setTimeout(() => card?.classList.remove("vice-card-cyan"), 900);
+      },
+      onReachBacklog: () => {
+        const res = clearFieldBacklogAction(state);
+        if (res.changed) {
+          SFX.rcaScan();
+          state = res.state;
+          persistState(state);
+          render();
+        }
+      }
+    });
+  }
   try {
     const res = await fetch(`./data/scenarios.json?v=${encodeURIComponent(SCENARIOS_VERSION)}`, {
       cache: "no-cache"

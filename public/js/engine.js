@@ -205,6 +205,21 @@ export function getNearestPendingSummary(state) {
   };
 }
 
+export function clearFieldBacklogAction(state) {
+  if (!state || state.gameOver || state.techDebt <= 0) {
+    return { state, changed: false };
+  }
+  const next = cloneState(state);
+  const reduced = Math.min(3, next.techDebt);
+  next.techDebt = clamp(next.techDebt - reduced, 0, 100);
+  next.logs.unshift({
+    day: next.day,
+    type: "rca",
+    text: `[FIELD BACKLOG] Menyelesaikan backlog lapangan (-${reduced}% risiko/debt, kini ${next.techDebt}%).`
+  });
+  return { state: next, changed: true };
+}
+
 export function runRcaAction(state, scenario) {
   if (!scenario || !scenario.hasRCA || state.rcaDone || state.gameOver) {
     return { state, changed: false };

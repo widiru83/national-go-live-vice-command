@@ -123,6 +123,24 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <!-- LEFT COLUMN -->
       <section class="lg:col-span-7 space-y-4">
+        <div class="vice-card vice-card-cyan rounded-2xl overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-white/10 bg-black/40 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-mono font-bold text-white uppercase tracking-wider">
+              <span class="text-vice-cyan">⌖</span> Field Command Map
+              <span class="text-[10px] font-normal text-slate-400 hidden sm:inline">(WASD / Panah / Klik Peta)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="world-go-issue-btn" type="button" class="px-2.5 py-1 rounded-lg border border-vice-magenta/50 bg-vice-magenta/15 hover:bg-vice-magenta/25 text-[11px] font-mono font-semibold text-vice-magenta transition-all">
+                🚶 Hampiri Issue
+              </button>
+              <button id="world-go-backlog-btn" type="button" class="hidden px-2.5 py-1 rounded-lg border border-emerald-400/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-[11px] font-mono font-semibold text-emerald-300 transition-all">
+                ⚙ Bereskan Backlog
+              </button>
+            </div>
+          </div>
+          <canvas id="sector-world" width="800" height="230" class="w-full h-auto block cursor-crosshair"></canvas>
+        </div>
+
         <div id="incident-card" class="vice-card rounded-2xl overflow-hidden transition-all">
           <div class="p-6 text-center font-mono text-xs text-slate-400">Memuat skenario krisis...</div>
         </div>
