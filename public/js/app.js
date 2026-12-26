@@ -8,7 +8,9 @@ import {
   clearSavedState,
   createInitialState,
   getActLabel,
+  getEarnedBadges,
   getNearestPendingSummary,
+  getRankInfo,
   getSectorConfig,
   loadSavedState,
   persistState,
@@ -67,6 +69,13 @@ function render() {
 
   document.getElementById("day-counter").textContent = `${state.day} / ${BALANCE.MAX_DAYS}`;
   document.getElementById("act-label").textContent = `${sectorCfg.badge} · ${getActLabel(state.day)}`;
+
+  const rankInfo = getRankInfo(state.rankPoints || 0);
+  const rankBadge = document.getElementById("pm-rank-badge");
+  if (rankBadge) {
+    rankBadge.textContent = `${rankInfo.current.icon} ${rankInfo.current.name}`;
+    rankBadge.className = `px-3 py-1.5 rounded-xl border text-xs font-mono font-bold tracking-wider ${rankInfo.current.color}`;
+  }
 
   const budgetPct = Math.round((state.metrics.budget / BALANCE.MAX_BUDGET) * 100);
   const minMetric = Math.min(state.metrics.uptime, state.metrics.trust, state.metrics.morale, budgetPct);
@@ -137,6 +146,23 @@ function render() {
   document.getElementById("diag-error-rate").textContent = `${estError}%`;
   document.getElementById("diag-error-bar").style.width = `${clamp(estError * 10, 4, 100)}%`;
   document.getElementById("diag-error-label").textContent = estError >= 5 ? "SPIKE" : estError >= 2.5 ? "ELEVATED" : "NORMAL";
+
+  // Rank & Earned Badges in sidebar
+  const rankPtsEl = document.getElementById("diag-rank-pts");
+  const rankNextEl = document.getElementById("diag-rank-next");
+  const badgesListEl = document.getElementById("diag-badges-list");
+  if (rankPtsEl) rankPtsEl.textContent = `${rankInfo.points} pts`;
+  if (rankNextEl) {
+    rankNextEl.textContent = rankInfo.nextRank
+      ? `Menuju ${rankInfo.nextRank.icon} ${rankInfo.nextRank.name} (${rankInfo.nextRank.minPoints} pts)`
+      : "Tier Tertinggi Tercapai! 👑";
+  }
+  const earnedBadges = getEarnedBadges(state);
+  if (badgesListEl) {
+    badgesListEl.innerHTML = earnedBadges.length > 0
+      ? earnedBadges.map(b => `<span class="px-2 py-0.5 rounded-md bg-vice-cyan/15 border border-vice-cyan/40 text-[10px] font-mono text-vice-cyan">${b}</span>`).join("")
+      : `<span class="text-[10px] font-mono text-slate-500">Jalankan RCA &amp; selesaikan backlog untuk membuka medali.</span>`;
+  }
 
   // PendingEffects summary in sidebar
   const pendingSummary = getNearestPendingSummary(state);
@@ -373,18 +399,16 @@ function renderEndGame() {
   document.getElementById("endgame-reason").textContent = state.endReason;
   document.getElementById("endgame-debt").textContent = `${state.techDebt}%`;
 
-  const budgetPct = Math.round((state.metrics.budget / BALANCE.MAX_BUDGET) * 100);
-  const avg = Math.round((state.metrics.uptime + state.metrics.trust + state.metrics.morale + budgetPct) / 4);
-  let rank = "Interim Commander";
-  if (state.victory) {
-    if (avg >= 72 && state.techDebt <= 25) rank = "S-Tier Vice Architect";
-    else if (avg >= 58) rank = "A-Tier Crisis Director";
-    else rank = "B-Tier Pragmatic Survivor";
-  } else {
-    rank = state.day >= 15 ? "C-Tier Field Officer" : "D-Tier Relieved of Duty";
-  }
-  document.getElementById("endgame-rank").textContent = rank;
+  const rankInfo = getRankInfo(state.rankPoints || 0);
+  document.getElementById("endgame-rank").textContent = `${rankInfo.current.icon} ${rankInfo.current.name} (${rankInfo.points} pts)`;
 
+  const endgameBadgesEl = document.getElementById("endgame-badges");
+  if (endgameBadgesEl) {
+    const earned = getEarnedBadges(state);
+    endgameBadgesEl.innerHTML = earned.map(b => `<span class="px-2.5 py-1 rounded-lg bg-vice-amber/15 border border-vice-amber/40 text-[11px] font-mono font-semibold text-vice-amber">${b}</span>`).join("");
+  }
+
+  const budgetPct = Math.round((state.metrics.budget / BALANCE.MAX_BUDGET) * 100);
   const summary = [
     { lbl: "Uptime", val: `${state.metrics.uptime}%`, pct: state.metrics.uptime },
     { lbl: "Trust", val: `${state.metrics.trust}%`, pct: state.metrics.trust },
@@ -403,7 +427,10 @@ function handlePerformRCA() {
   const scenario = getCurrentScenario();
   const res = runRcaAction(state, scenario);
   if (!res.changed) return;
-  if (world) world.walkToIssue();
+  if (world) {
+    world.walkToIssue();
+    world.triggerCelebrate("✓ RCA VERIFIED +15", "#00f0ff");
+  }
   SFX.rcaScan();
   state = res.state;
   if (state.gameOver) SFX.gameOver();
@@ -416,7 +443,10 @@ function handleChooseOption(choiceIndex) {
   const res = applyDecisionAction(state, scenario, choiceIndex, scenarios);
   if (res.event === "none") return;
 
-  if (world) world.walkToIssue();
+  if (world) {
+    world.walkToIssue();
+    world.triggerCelebrate("★ SOLVED!", "#fbbf24");
+  }
   SFX.click();
   state = res.state;
 
@@ -597,6 +627,7 @@ async function init() {
       onReachBacklog: () => {
         const res = clearFieldBacklogAction(state);
         if (res.changed) {
+          if (world) world.triggerCelebrate("-3% DEBT +12", "#34d399", world.player.x, world.player.y);
           SFX.rcaScan();
           state = res.state;
           persistState(state);

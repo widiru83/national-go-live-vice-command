@@ -231,6 +231,8 @@ export class SectorWorld {
     this.issueNode = { x: 320, y: 125, label: "ISSUE", severity: "HIGH", active: true, reached: false };
     this.backlogNode = { x: 600, y: 170, active: false, label: "BACKLOG" };
     this.rcaDone = false;
+    this.particles = [];
+    this.floatingTexts = [];
     this.time = 0;
     this.lastTs = 0;
     this.statusText = "Gerakkan PM ke (!) untuk meninjau issue & verifikasi artefak.";
@@ -337,6 +339,26 @@ export class SectorWorld {
     if (this.backlogNode.active) this.walkTo(this.backlogNode.x, this.backlogNode.y);
   }
 
+  triggerCelebrate(text = "SOLVED!", color = "#00f0ff", atX = null, atY = null) {
+    const cx = atX ?? (this.issueNode.active ? this.issueNode.x : this.player.x);
+    const cy = atY ?? (this.issueNode.active ? this.issueNode.y : this.player.y);
+    for (let i = 0; i < 22; i++) {
+      const ang = (Math.PI * 2 * i) / 22 + Math.random() * 0.3;
+      const spd = 45 + Math.random() * 95;
+      this.particles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 20,
+        life: 0.75 + Math.random() * 0.35,
+        maxLife: 1.0,
+        color: i % 3 === 0 ? "#fbbf24" : i % 2 === 0 ? "#ff2a85" : color,
+        size: 2.5 + Math.random() * 2.5
+      });
+    }
+    this.floatingTexts.push({ x: cx, y: cy - 18, text, color, life: 1.3, maxLife: 1.3 });
+  }
+
   _update(dt) {
     this.time += dt;
     let dx = 0;
@@ -378,6 +400,20 @@ export class SectorWorld {
     for (const npc of this.npcs) {
       npc.x = npc.baseX + Math.sin(this.time * 1.1 + npc.phase) * 10;
     }
+
+    this.particles = this.particles.filter(pt => {
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vy += 120 * dt;
+      pt.life -= dt;
+      return pt.life > 0;
+    });
+
+    this.floatingTexts = this.floatingTexts.filter(ft => {
+      ft.y -= 26 * dt;
+      ft.life -= dt;
+      return ft.life > 0;
+    });
 
     if (this.issueNode.active && !this.issueNode.reached) {
       const dIssue = Math.hypot(this.player.x - this.issueNode.x, this.player.y - this.issueNode.y);
@@ -760,6 +796,28 @@ export class SectorWorld {
     this._drawEnvironment(this.ctx, cfg);
     this._drawNodes(this.ctx);
     this._drawTeamAndPlayer(this.ctx, cfg);
+
+    // Draw celebration particles & floating text
+    for (const pt of this.particles) {
+      this.ctx.save();
+      this.ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      this.ctx.fillStyle = pt.color;
+      this.ctx.beginPath();
+      this.ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+      this.ctx.fill();
+      this.ctx.restore();
+    }
+    for (const ft of this.floatingTexts) {
+      this.ctx.save();
+      this.ctx.globalAlpha = Math.min(1, Math.max(0, ft.life / ft.maxLife));
+      this.ctx.font = "bold 12px 'JetBrains Mono', monospace";
+      this.ctx.textAlign = "center";
+      this.ctx.fillStyle = "#090214";
+      this.ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+      this.ctx.fillStyle = ft.color;
+      this.ctx.fillText(ft.text, ft.x, ft.y);
+      this.ctx.restore();
+    }
 
     this.ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
     this.ctx.fillRect(0, this.canvas.height - 22, this.canvas.width, 22);

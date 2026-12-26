@@ -121,5 +121,14 @@ export const BALANCE = {
       { phase: 4, icon: "🔎", name: "Laporan Pengawasan & Audit BPK", tip: "Rekonsiliasi realisasi anggaran dan tindak lanjut temuan lapangan." },
       { phase: 5, icon: "🏛️", name: "BAST Nasional & Laporan RDP", tip: "Pertanggungjawaban resmi capaian program ke publik dan parlemen." }
     ]
-  }
+  },
+  PM_RANKS: [
+    { minPoints: 0, icon: "🥉", name: "Warrior PM", color: "text-slate-300 border-white/20 bg-white/10" },
+    { minPoints: 50, icon: "🥈", name: "Elite PM", color: "text-emerald-300 border-emerald-400/40 bg-emerald-500/15" },
+    { minPoints: 120, icon: "🥇", name: "Master PM", color: "text-sky-300 border-sky-400/40 bg-sky-500/15" },
+    { minPoints: 220, icon: "💎", name: "Grandmaster PM", color: "text-indigo-300 border-indigo-400/50 bg-indigo-500/20" },
+    { minPoints: 350, icon: "⚡", name: "Epic Commander", color: "text-purple-300 border-purple-400/50 bg-purple-500/20" },
+    { minPoints: 500, icon: "🔥", name: "Legend Director", color: "text-vice-amber border-vice-amber/60 bg-vice-amber/15" },
+    { minPoints: 700, icon: "👑", name: "Mythic Architect", color: "text-vice-cyan border-vice-cyan/70 bg-vice-cyan/20" }
+  ]
 };

@@ -71,6 +71,8 @@ export function createInitialState(scenarios = [], sector = BALANCE.DEFAULT_SECT
     metrics: cloneState(BALANCE.INITIAL_METRICS),
     lastDelta: { uptime: 0, trust: 0, morale: 0, budget: 0 },
     techDebt: BALANCE.INITIAL_TECH_DEBT,
+    rankPoints: 0,
+    stats: { rcaCount: 0, backlogCount: 0, cancelledPendingCount: 0 },
     currentScenarioId: firstScenario ? firstScenario.id : null,
     recentScenarioIds: firstScenario ? [firstScenario.id] : [],
     rcaDone: false,
@@ -111,6 +113,8 @@ export function loadSavedState(scenarios = [], sector = BALANCE.DEFAULT_SECTOR) 
         if (!Array.isArray(parsed.recentScenarioIds)) {
           parsed.recentScenarioIds = parsed.currentScenarioId ? [parsed.currentScenarioId] : [];
         }
+        if (typeof parsed.rankPoints !== "number") parsed.rankPoints = (parsed.day - 1) * 15;
+        if (!parsed.stats) parsed.stats = { rcaCount: 0, backlogCount: 0, cancelledPendingCount: 0 };
         if (!parsed.currentScenarioId && scenarios.length > 0) {
           const picked = pickScenarioForDay(parsed.day || 1, scenarios, parsed.recentScenarioIds, parsed.sector);
           parsed.currentScenarioId = picked ? picked.id : null;
@@ -205,6 +209,34 @@ export function getNearestPendingSummary(state) {
   };
 }
 
+export function getRankInfo(rankPoints = 0) {
+  const ranks = BALANCE.PM_RANKS || [];
+  let current = ranks[0] || { minPoints: 0, icon: "🥉", name: "Warrior PM", color: "text-slate-300 border-white/20 bg-white/10" };
+  let nextRank = null;
+  for (let i = 0; i < ranks.length; i++) {
+    if (rankPoints >= ranks[i].minPoints) {
+      current = ranks[i];
+      nextRank = ranks[i + 1] || null;
+    }
+  }
+  return { current, nextRank, points: rankPoints };
+}
+
+export function getEarnedBadges(state) {
+  const badges = [];
+  const stats = state?.stats || {};
+  if ((stats.rcaCount || 0) >= 3) badges.push("🔍 RCA Detective");
+  if ((stats.backlogCount || 0) >= 2) badges.push("⚙️ Field Resolver");
+  if ((stats.cancelledPendingCount || 0) >= 1) badges.push("🛡️ Risk Neutralizer");
+  if ((state?.day || 1) >= 10 && (state?.techDebt ?? 100) <= 15) badges.push("🧹 Zero-Debt Master");
+  if (state?.victory) {
+    const budgetPct = Math.round((state.metrics.budget / BALANCE.MAX_BUDGET) * 100);
+    const avg = (state.metrics.uptime + state.metrics.trust + state.metrics.morale + budgetPct) / 4;
+    if (avg >= 70) badges.push("🏆 MVP 30-Day Survivor");
+  }
+  return badges;
+}
+
 export function clearFieldBacklogAction(state) {
   if (!state || state.gameOver || state.techDebt <= 0) {
     return { state, changed: false };
@@ -212,10 +244,13 @@ export function clearFieldBacklogAction(state) {
   const next = cloneState(state);
   const reduced = Math.min(3, next.techDebt);
   next.techDebt = clamp(next.techDebt - reduced, 0, 100);
+  next.rankPoints = (next.rankPoints || 0) + 12;
+  next.stats = next.stats || { rcaCount: 0, backlogCount: 0, cancelledPendingCount: 0 };
+  next.stats.backlogCount += 1;
   next.logs.unshift({
     day: next.day,
     type: "rca",
-    text: `[FIELD BACKLOG] Menyelesaikan backlog lapangan (-${reduced}% risiko/debt, kini ${next.techDebt}%).`
+    text: `[FIELD BACKLOG] Menyelesaikan backlog lapangan (-${reduced}% risiko/debt, +12 Rank Pts).`
   });
   return { state: next, changed: true };
 }
@@ -228,6 +263,9 @@ export function runRcaAction(state, scenario) {
   const next = cloneState(state);
   applyDelta(next, scenario.rcaCost || BALANCE.DEFAULT_RCA_COST);
   next.rcaDone = true;
+  next.rankPoints = (next.rankPoints || 0) + 15;
+  next.stats = next.stats || { rcaCount: 0, backlogCount: 0, cancelledPendingCount: 0 };
+  next.stats.rcaCount += 1;
 
   next.logs.unshift({
     day: next.day,
@@ -250,6 +288,8 @@ export function applyDecisionAction(state, scenario, choiceIndex, scenarios) {
 
   const next = cloneState(state);
   applyDelta(next, choice.effects || {});
+  next.rankPoints = (next.rankPoints || 0) + 18 + (choice.requiresRCA ? 12 : 0) + (choice.refactorTd ? 8 : 0);
+  next.stats = next.stats || { rcaCount: 0, backlogCount: 0, cancelledPendingCount: 0 };
 
   if (typeof choice.effects?.techDebt === "number") {
     next.techDebt = clamp(next.techDebt + choice.effects.techDebt, 0, 100);
@@ -270,6 +310,8 @@ export function applyDecisionAction(state, scenario, choiceIndex, scenarios) {
     const cancelCount = choice.cancelPending === true ? sorted.length : Math.min(sorted.length, Number(choice.cancelPending) || 1);
     const cancelled = sorted.slice(0, cancelCount);
     next.pendingEffects = sorted.slice(cancelCount);
+    next.stats.cancelledPendingCount += cancelled.length;
+    next.rankPoints += cancelled.length * 10;
     next.logs.unshift({
       day: next.day,
       type: "rca",
@@ -305,6 +347,7 @@ export function applyDecisionAction(state, scenario, choiceIndex, scenarios) {
     next.day = BALANCE.MAX_DAYS;
     next.gameOver = true;
     next.victory = true;
+    next.rankPoints = (next.rankPoints || 0) + 150;
     next.endReason = "Luar biasa! Anda berhasil memimpin Command Room selama 30 hari penuh dan menstabilkan sistem digital nasional tanpa kolaps.";
     return { state: next, event: "victory" };
   }
