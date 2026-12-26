@@ -84,5 +84,42 @@ export const BALANCE = {
         refactorLabel: "BENAHI TATA KELOLA"
       }
     }
+  },
+  PROJECT_PHASES: [
+    { id: 1, name: "Initiation", range: [1, 6], desc: "Menyamakan tujuan, mandat, dan pemangku kepentingan utama." },
+    { id: 2, name: "Planning", range: [7, 12], desc: "Menyusun ruang lingkup, jadwal, anggaran, dan mitigasi risiko." },
+    { id: 3, name: "Execution", range: [13, 20], desc: "Membangun sistem/fisik proyek bersama tim lintas fungsi." },
+    { id: 4, name: "Monitoring & Audit", range: [21, 26], desc: "Menguji mutu, keamanan, kepatuhan, dan kesiapan operasional." },
+    { id: 5, name: "Go-Live & Handover", range: [27, 30], desc: "Peluncuran penuh, stabilisasi puncak, dan serah terima resmi." }
+  ],
+  SECTOR_ARTIFACTS: {
+    it_govtech: [
+      { phase: 1, icon: "📜", name: "Project Charter & RACI", tip: "Menetapkan mandat resmi dan siapa penanggung jawab tiap keputusan." },
+      { phase: 2, icon: "📐", name: "Architecture & API Spec", tip: "Cetak biru integrasi SSO, database, dan batas keamanan sistem." },
+      { phase: 3, icon: "🧩", name: "CI/CD & Runbook Insiden", tip: "Panduan rilis aman dan langkah cepat pemulihan saat gangguan." },
+      { phase: 4, icon: "🛡️", name: "UAT, PenTest & Audit Log", tip: "Bukti sistem lolos uji beban, keamanan siber, dan kepatuhan UU PDP." },
+      { phase: 5, icon: "🚀", name: "BAST & SLA Operasional", tip: "Berita acara serah terima resmi dan target uptime pasca Go-Live." }
+    ],
+    mrt_transport: [
+      { phase: 1, icon: "🗺️", name: "Feasibility Study & AMDAL", tip: "Kajian kelayakan koridor, dampak lingkungan, dan izin trase." },
+      { phase: 2, icon: "🚇", name: "DED Terowongan & Peta Utilitas", tip: "Gambar kerja detail termasuk pemetaan pipa gas, air, dan kabel." },
+      { phase: 3, icon: "🚦", name: "CBTC Signaling & Rolling Stock Log", tip: "Catatan uji persinyalan kereta dan kesiapan rangkaian di depo." },
+      { phase: 4, icon: "🦺", name: "Sertifikat Kelaikan Kemenhub", tip: "Bukti lulus uji keselamatan, ventilasi terowongan, dan evakuasi." },
+      { phase: 5, icon: "🎫", name: "Berita Acara Uji Operasi & Integrasi", tip: "Dokumen kesiapan operasi komersial dan tarif antar-moda." }
+    ],
+    konstruksi_pupr: [
+      { phase: 1, icon: "📋", name: "Dokumen Kontrak & Pembebasan Lahan", tip: "Dasar hukum proyek, batas lahan, dan kesepakatan awal." },
+      { phase: 2, icon: "🪨", name: "Laporan Geoteknik (CPT) & BoQ", tip: "Data kekuatan tanah, desain fondasi, dan rincian volume/biaya." },
+      { phase: 3, icon: "🏗️", name: "Shop Drawing, Izin K3 & CCO", tip: "Gambar kerja lapangan, standar Zero Accident, dan catatan perubahan." },
+      { phase: 4, icon: "🧪", name: "Hasil Uji Lab Mutu & Audit BPKP", tip: "Bukti uji tekan beton/baja dan kesesuaian volume fisik terpasang." },
+      { phase: 5, icon: "🌉", name: "Sertifikat Uji Beban & PHO/FHO", tip: "Berita acara serah terima pertama setelah uji beban jembatan/jalan." }
+    ],
+    kementerian_publik: [
+      { phase: 1, icon: "⚖️", name: "Regulasi / Surat Edaran Bersama", tip: "Payung hukum koordinasi lintas kementerian dan pemerintah daerah." },
+      { phase: 2, icon: "🗂️", name: "Juknis, DIPA & Padanan Data NIK", tip: "Petunjuk teknis penyaluran, anggaran resmi, dan validasi penerima." },
+      { phase: 3, icon: "📦", name: "SOP Lapangan & Logistik 3T", tip: "Standar operasional dapur/puskesmas dan jadwal kirim daerah terpencil." },
+      { phase: 4, icon: "🔎", name: "Laporan Pengawasan & Audit BPK", tip: "Rekonsiliasi realisasi anggaran dan tindak lanjut temuan lapangan." },
+      { phase: 5, icon: "🏛️", name: "BAST Nasional & Laporan RDP", tip: "Pertanggungjawaban resmi capaian program ke publik dan parlemen." }
+    ]
   }
 };

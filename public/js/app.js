@@ -157,6 +157,7 @@ function render() {
   }
 
   renderTrendChart(document.getElementById("trend-svg"), state);
+  renderProjectJourney(sectorCfg);
   renderIncidentCard();
 
   if (world) {
@@ -187,6 +188,66 @@ function render() {
   }).join("");
 
   renderEndGame();
+}
+
+function renderProjectJourney(sectorCfg) {
+  const panel = document.getElementById("project-journey-panel");
+  if (!panel || !BALANCE.PROJECT_PHASES) return;
+
+  const phases = BALANCE.PROJECT_PHASES;
+  const currentPhase = phases.find(p => state.day >= p.range[0] && state.day <= p.range[1]) || phases[0];
+  const sectorArtifacts = BALANCE.SECTOR_ARTIFACTS?.[sectorCfg.id] || [];
+  const currentArtifact = sectorArtifacts.find(a => a.phase === currentPhase.id) || sectorArtifacts[0];
+
+  const stepsHtml = phases.map(p => {
+    const done = state.day > p.range[1];
+    const active = p.id === currentPhase.id;
+    const pillClass = active
+      ? "border-vice-cyan bg-vice-cyan/15 text-vice-cyan shadow-[0_0_12px_rgba(0,240,255,0.2)]"
+      : done
+        ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-300"
+        : "border-white/10 bg-black/30 text-slate-400";
+    return `
+      <div class="rounded-xl border px-2.5 py-2 ${pillClass}">
+        <div class="text-[10px] font-mono font-bold truncate">${done ? "✓ " : `${p.id}. `}${p.name}</div>
+        <div class="text-[9px] font-mono opacity-80">Hari ${p.range[0]}–${p.range[1]}</div>
+      </div>
+    `;
+  }).join("");
+
+  const artifactsStrip = sectorArtifacts.map(a => {
+    const isCurrent = a.phase === currentPhase.id;
+    return `
+      <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-mono ${isCurrent ? "border-vice-amber/60 bg-vice-amber/15 text-vice-amber font-bold" : "border-white/10 bg-black/30 text-slate-400"}">
+        <span>${a.icon}</span>
+        <span>${a.name}</span>
+      </div>
+    `;
+  }).join("");
+
+  panel.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="text-xs font-mono font-bold text-white uppercase tracking-wider flex items-center gap-2">
+        <span class="text-vice-amber">🧭</span> Perjalanan Project &amp; Artefak (${sectorCfg.badge})
+      </div>
+      <span class="text-[10px] font-mono text-vice-cyan">Fase Aktif: ${currentPhase.name}</span>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+      ${stepsHtml}
+    </div>
+    ${currentArtifact ? `
+      <div class="rounded-xl border border-vice-amber/35 bg-black/40 p-3 flex items-start gap-3">
+        <span class="text-xl leading-none mt-0.5">${currentArtifact.icon}</span>
+        <div class="space-y-0.5">
+          <div class="text-xs font-mono font-bold text-vice-amber">Artefak Fase Ini: ${currentArtifact.name}</div>
+          <p class="text-xs text-slate-300 leading-relaxed">${currentPhase.desc} <span class="text-slate-400">(${currentArtifact.tip})</span></p>
+        </div>
+      </div>
+    ` : ""}
+    <div class="flex flex-wrap gap-1.5 pt-0.5">
+      ${artifactsStrip}
+    </div>
+  `;
 }
 
 function renderIncidentCard() {
