@@ -50,7 +50,7 @@ export function pickScenarioForDay(day, scenarios, recentScenarioIds = [], secto
   const pool = actPool.length > 0 ? actPool : basePool;
 
   const lastId = recentScenarioIds.length > 0 ? recentScenarioIds[recentScenarioIds.length - 1] : null;
-  const recentSet = new Set(recentScenarioIds.slice(-4));
+  const recentSet = new Set(recentScenarioIds);
 
   const fresh = pool.filter(s => !recentSet.has(s.id) && s.id !== lastId);
   if (fresh.length > 0) {
@@ -348,7 +348,7 @@ export function applyDecisionAction(state, scenario, choiceIndex, scenarios) {
   const nextScenario = pickScenarioForDay(next.day, scenarios, next.recentScenarioIds, next.sector || BALANCE.DEFAULT_SECTOR);
   if (nextScenario) {
     next.currentScenarioId = nextScenario.id;
-    next.recentScenarioIds = [...next.recentScenarioIds, nextScenario.id].slice(-12);
+    next.recentScenarioIds = [...next.recentScenarioIds, nextScenario.id];
   }
 
   if (checkEndConditions(next)) {
