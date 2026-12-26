@@ -9,15 +9,15 @@ const WORLD_CONFIGS = {
     avatarTrim: "#ff2a85",
     avatarOutfit: "headset",
     team: [
-      { role: "ARCH", zoneIdx: 1, shirt: "#a855f7", hair: "#1e293b", outfit: "glasses" },
-      { role: "SOC", zoneIdx: 2, shirt: "#ff2a85", hair: "#0f172a", outfit: "headset" },
-      { role: "OPS", zoneIdx: 3, shirt: "#10b981", hair: "#334155", outfit: "glasses" }
+      { role: "ARCH", zoneIdx: 1, shirt: "#a855f7", outfit: "glasses" },
+      { role: "SOC", zoneIdx: 2, shirt: "#ff2a85", outfit: "headset" },
+      { role: "OPS", zoneIdx: 3, shirt: "#10b981", outfit: "glasses" }
     ],
     zones: [
-      { id: "auth", label: "SSO & AUTH", artifactIcon: "🔑", artifact: "SSO Spec", x: 130, y: 120, keywords: ["sso", "auth", "ikd", "ina"] },
-      { id: "db", label: "CORE DATABASE", artifactIcon: "📐", artifact: "ERD & ETL", x: 320, y: 120, keywords: ["db", "deadlock", "etl", "coretax", "data"] },
-      { id: "sec", label: "SOC & BSSN", artifactIcon: "🛡️", artifact: "Audit Log", x: 520, y: 120, keywords: ["credential", "ddos", "pdn", "tls", "audit"] },
-      { id: "cloud", label: "CLOUD & 3T", artifactIcon: "🚀", artifact: "SLA Runbook", x: 690, y: 120, keywords: ["cloud", "bts", "satria", "peak", "media"] }
+      { id: "auth", label: "SSO & AUTH", artifactIcon: "🔑", artifact: "SSO Spec", x: 130, y: 120 },
+      { id: "db", label: "CORE DATABASE", artifactIcon: "📐", artifact: "ERD & ETL", x: 320, y: 120 },
+      { id: "sec", label: "SOC & BSSN", artifactIcon: "🛡️", artifact: "Audit Log", x: 520, y: 120 },
+      { id: "cloud", label: "CLOUD & 3T", artifactIcon: "🚀", artifact: "SLA Runbook", x: 690, y: 120 }
     ]
   },
   mrt_transport: {
@@ -30,15 +30,15 @@ const WORLD_CONFIGS = {
     avatarTrim: "#38bdf8",
     avatarOutfit: "hardhat",
     team: [
-      { role: "TBM", zoneIdx: 0, shirt: "#fb923c", hair: "#1e293b", outfit: "hardhat" },
-      { role: "CBTC", zoneIdx: 1, shirt: "#38bdf8", hair: "#0f172a", outfit: "glasses" },
-      { role: "K3", zoneIdx: 3, shirt: "#facc15", hair: "#334155", outfit: "hardhat" }
+      { role: "TBM", zoneIdx: 0, shirt: "#fb923c", outfit: "hardhat" },
+      { role: "CBTC", zoneIdx: 1, shirt: "#38bdf8", outfit: "glasses" },
+      { role: "K3", zoneIdx: 3, shirt: "#facc15", outfit: "hardhat" }
     ],
     zones: [
-      { id: "tunnel", label: "TEROWONGAN TBM", artifactIcon: "🚇", artifact: "DED & GPR", x: 130, y: 125, keywords: ["utility", "tunnel", "drainage", "phase2a", "heritage"] },
-      { id: "signal", label: "PERSINYALAN CBTC", artifactIcon: "🚦", artifact: "CBTC Log", x: 325, y: 125, keywords: ["cbtc", "signal", "lrt", "whoosh"] },
-      { id: "station", label: "STASIUN & GATE", artifactIcon: "🎫", artifact: "Tarif & Gate", x: 525, y: 125, keywords: ["land", "patimban", "commissioning", "mudik"] },
-      { id: "reg", label: "POSKO KEMENHUB", artifactIcon: "🦺", artifact: "Izin Kelaikan", x: 695, y: 125, keywords: ["kemenhub", "audit"] }
+      { id: "tunnel", label: "TEROWONGAN TBM", artifactIcon: "🚇", artifact: "DED & GPR", x: 130, y: 125 },
+      { id: "signal", label: "PERSINYALAN CBTC", artifactIcon: "🚦", artifact: "CBTC Log", x: 325, y: 125 },
+      { id: "station", label: "STASIUN & GATE", artifactIcon: "🎫", artifact: "Tarif & Gate", x: 525, y: 125 },
+      { id: "reg", label: "POSKO KEMENHUB", artifactIcon: "🦺", artifact: "Izin Kelaikan", x: 695, y: 125 }
     ]
   },
   konstruksi_pupr: {
@@ -51,15 +51,15 @@ const WORLD_CONFIGS = {
     avatarTrim: "#fb923c",
     avatarOutfit: "hardhat",
     team: [
-      { role: "GEO", zoneIdx: 0, shirt: "#f97316", hair: "#1e293b", outfit: "hardhat" },
-      { role: "K3", zoneIdx: 1, shirt: "#ef4444", hair: "#0f172a", outfit: "hardhat" },
-      { role: "QS", zoneIdx: 2, shirt: "#38bdf8", hair: "#334155", outfit: "glasses" }
+      { role: "GEO", zoneIdx: 0, shirt: "#f97316", outfit: "hardhat" },
+      { role: "K3", zoneIdx: 1, shirt: "#ef4444", outfit: "hardhat" },
+      { role: "QS", zoneIdx: 2, shirt: "#38bdf8", outfit: "glasses" }
     ],
     zones: [
-      { id: "geotech", label: "FONDASI & TANAH", artifactIcon: "🪨", artifact: "Uji CPT", x: 130, y: 125, keywords: ["soil", "sumatera", "dam", "spillway"] },
-      { id: "supply", label: "GUDANG BAJA & CRANE", artifactIcon: "🏗️", artifact: "Izin K3", x: 325, y: 125, keywords: ["steel", "k3", "ikn", "mut"] },
-      { id: "contract", label: "PPK & BPKP", artifactIcon: "📋", artifact: "CCO & BoQ", x: 525, y: 125, keywords: ["addendum", "bpkp", "audit"] },
-      { id: "pho", label: "UJI BEBAN & PHO", artifactIcon: "🌉", artifact: "Berita PHO", x: 695, y: 125, keywords: ["pho", "load", "ebt", "plts"] }
+      { id: "geotech", label: "FONDASI & TANAH", artifactIcon: "🪨", artifact: "Uji CPT", x: 130, y: 125 },
+      { id: "supply", label: "GUDANG BAJA & CRANE", artifactIcon: "🏗️", artifact: "Izin K3", x: 325, y: 125 },
+      { id: "contract", label: "PPK & BPKP", artifactIcon: "📋", artifact: "CCO & BoQ", x: 525, y: 125 },
+      { id: "pho", label: "UJI BEBAN & PHO", artifactIcon: "🌉", artifact: "Berita PHO", x: 695, y: 125 }
     ]
   },
   kementerian_publik: {
@@ -72,17 +72,78 @@ const WORLD_CONFIGS = {
     avatarTrim: "#fbbf24",
     avatarOutfit: "blazer",
     team: [
-      { role: "K/L", zoneIdx: 0, shirt: "#fbbf24", hair: "#1e293b", outfit: "blazer" },
-      { role: "SPPG", zoneIdx: 1, shirt: "#10b981", hair: "#0f172a", outfit: "glasses" },
-      { role: "DATA", zoneIdx: 2, shirt: "#38bdf8", hair: "#334155", outfit: "glasses" }
+      { role: "K/L", zoneIdx: 0, shirt: "#fbbf24", outfit: "blazer" },
+      { role: "SPPG", zoneIdx: 1, shirt: "#10b981", outfit: "glasses" },
+      { role: "DATA", zoneIdx: 2, shirt: "#38bdf8", outfit: "glasses" }
     ],
     zones: [
-      { id: "kl", label: "KOORDINASI K/L", artifactIcon: "⚖️", artifact: "SEB / Juknis", x: 130, y: 125, keywords: ["interministry", "dpr", "bpk", "ikn", "asn"] },
-      { id: "field", label: "DAPUR MBG & PUSKESMAS", artifactIcon: "📦", artifact: "SOP & Mutu", x: 325, y: 125, keywords: ["mbg", "sipgn", "satusehat", "pangan", "bulog"] },
-      { id: "data", label: "DUKCAPIL & SPMB", artifactIcon: "🗂️", artifact: "Data NIK", x: 525, y: 125, keywords: ["dedup", "ppdb", "spmb", "operator"] },
-      { id: "3t", label: "WILAYAH 3T", artifactIcon: "🏛️", artifact: "BAST 3T", x: 695, y: 125, keywords: ["3t", "logistics", "rollout"] }
+      { id: "kl", label: "KOORDINASI K/L", artifactIcon: "⚖️", artifact: "SEB / Juknis", x: 130, y: 125 },
+      { id: "field", label: "DAPUR MBG & PUSKESMAS", artifactIcon: "📦", artifact: "SOP & Mutu", x: 325, y: 125 },
+      { id: "data", label: "DUKCAPIL & SPMB", artifactIcon: "🗂️", artifact: "Data NIK", x: 525, y: 125 },
+      { id: "3t", label: "WILAYAH 3T", artifactIcon: "🏛️", artifact: "BAST 3T", x: 695, y: 125 }
     ]
   }
+};
+
+// Explicit 50-scenario mapping: every single scenario has a tailored 2D environment, zone, and artifact
+const SCENARIO_SCENE_MAP = {
+  // IT / GOVTECH (19)
+  sso_bottleneck: { env: "datacenter", zoneIdx: 0, artifact: "Redis Token Spec" },
+  dns_propagation_drift: { env: "soc_cyber", zoneIdx: 0, artifact: "DNS TTL Record" },
+  sudden_feature_request: { env: "datacenter", zoneIdx: 3, artifact: "Change Freeze Doc" },
+  legacy_etl_mismatch: { env: "datacenter", zoneIdx: 1, artifact: "Schema Validator" },
+  media_viral_hoax: { env: "datacenter", zoneIdx: 3, artifact: "Public Status Page" },
+  db_deadlock: { env: "datacenter", zoneIdx: 1, artifact: "Read-Replica Plan" },
+  credential_leak: { env: "soc_cyber", zoneIdx: 2, artifact: "IAM Revoke Log" },
+  cloud_vendor_outage: { env: "datacenter", zoneIdx: 3, artifact: "Multi-Zone DRC" },
+  lead_engineer_burnout: { env: "datacenter", zoneIdx: 2, artifact: "Shift Roster" },
+  tech_debt_refactor_sprint: { env: "datacenter", zoneIdx: 1, artifact: "Profiling Report" },
+  ddos_attack: { env: "soc_cyber", zoneIdx: 2, artifact: "WAF Rate-Limit" },
+  surprise_audit: { env: "datacenter", zoneIdx: 2, artifact: "Compliance Trail" },
+  payment_gateway_timeout: { env: "datacenter", zoneIdx: 1, artifact: "Idempotency Key" },
+  tls_cert_expiry_panic: { env: "soc_cyber", zoneIdx: 2, artifact: "DNS-01 TLS Cert" },
+  national_peak_load: { env: "datacenter", zoneIdx: 3, artifact: "Pre-Warm Cache" },
+  gov_coretax_migration: { env: "datacenter", zoneIdx: 1, artifact: "Faktur Queue Spec" },
+  gov_ikd_ina_digital: { env: "datacenter", zoneIdx: 0, artifact: "IKD Biometric SSO" },
+  gov_pdn_backup_uupdp: { env: "soc_cyber", zoneIdx: 2, artifact: "Air-Gapped Backup" },
+  gov_bts_satria_3t: { env: "satellite_3t", zoneIdx: 3, artifact: "VSAT Failover" },
+
+  // MRT & TRANSPORTASI (10)
+  mrt_utility_clash: { env: "mrt_tunnel", zoneIdx: 0, artifact: "Peta Utilitas GPR" },
+  mrt_land_acquisition: { env: "mrt_tunnel", zoneIdx: 2, artifact: "Berita Konsinyasi" },
+  mrt_cbtc_signaling: { env: "mrt_tunnel", zoneIdx: 1, artifact: "CBTC Frequency Log" },
+  mrt_tunnel_drainage: { env: "mrt_tunnel", zoneIdx: 0, artifact: "Sensor Sump-Pit" },
+  mrt_kemenhub_audit: { env: "mrt_tunnel", zoneIdx: 3, artifact: "Sertifikat Kelaikan" },
+  mrt_grand_commissioning: { env: "mrt_tunnel", zoneIdx: 2, artifact: "SOP Crowd Control" },
+  mrt_lrt_whoosh_intermodal: { env: "intermodal_hub", zoneIdx: 1, artifact: "Feed GTFS Hub" },
+  mrt_patimban_port_access: { env: "seaport", zoneIdx: 2, artifact: "Slot Gate Pelabuhan" },
+  mrt_phase2a_heritage: { env: "mrt_tunnel", zoneIdx: 0, artifact: "Sensor Cagar Budaya" },
+  mrt_mudik_nataru_surge: { env: "intermodal_hub", zoneIdx: 2, artifact: "Jadwal Loop-Line" },
+
+  // KONSTRUKSI & PSN (10)
+  konst_soft_soil: { env: "bridge_road", zoneIdx: 0, artifact: "Data Sondir CPT" },
+  konst_steel_shortage: { env: "bridge_road", zoneIdx: 1, artifact: "Sertifikat TKDN" },
+  konst_k3_incident: { env: "bridge_road", zoneIdx: 1, artifact: "Checklist Sling K3" },
+  konst_addendum_escalation: { env: "bridge_road", zoneIdx: 2, artifact: "Formula CPA CCO" },
+  konst_bpkp_audit: { env: "bridge_road", zoneIdx: 2, artifact: "As-Built & CCO" },
+  konst_pho_load_test: { env: "bridge_road", zoneIdx: 3, artifact: "Berita Acara PHO" },
+  konst_trans_sumatera_tol: { env: "bridge_road", zoneIdx: 0, artifact: "Desain PVD Gambut" },
+  konst_ikn_basic_infra: { env: "ikn_city", zoneIdx: 1, artifact: "Master BIM 4D MUT" },
+  konst_dam_spillway_rain: { env: "dam_reservoir", zoneIdx: 0, artifact: "SOP Spillway Waduk" },
+  konst_ebt_plts_grid: { env: "solar_grid", zoneIdx: 3, artifact: "BESS Grid-Forming" },
+
+  // PROGRAM KEMENTERIAN (11)
+  kem_interministry_sync: { env: "ministry_3t", zoneIdx: 0, artifact: "Surat Edaran SEB" },
+  kem_3t_logistics: { env: "ministry_3t", zoneIdx: 3, artifact: "Manifes Udara 3T" },
+  kem_beneficiary_dedup: { env: "ministry_3t", zoneIdx: 2, artifact: "Padanan NIK DTKS" },
+  kem_field_operator_readiness: { env: "ministry_3t", zoneIdx: 2, artifact: "Modul Bimtek SDM" },
+  kem_dpr_bpk_hearing: { env: "ministry_3t", zoneIdx: 0, artifact: "Laporan RDP & BPK" },
+  kem_national_rollout_peak: { env: "ministry_3t", zoneIdx: 3, artifact: "BAST Tutup Buku" },
+  kem_mbg_sipgn_supply: { env: "mbg_health", zoneIdx: 1, artifact: "Checklist SPPG MBG" },
+  kem_satusehat_coldchain: { env: "mbg_health", zoneIdx: 1, artifact: "Log Cold Chain" },
+  kem_ppdb_spmb_surge: { env: "ministry_3t", zoneIdx: 2, artifact: "Matriks Zonasi" },
+  kem_pangan_bulog_bapanas: { env: "mbg_health", zoneIdx: 1, artifact: "Data Tebus Pupuk" },
+  kem_ikn_asn_relocation: { env: "ikn_city", zoneIdx: 0, artifact: "Sertifikat Hunian" }
 };
 
 export class SectorWorld {
@@ -93,6 +154,7 @@ export class SectorWorld {
     this.onReachBacklog = onReachBacklog;
 
     this.sector = "it_govtech";
+    this.envTheme = "datacenter";
     this.player = { x: 80, y: 165, targetX: null, targetY: null, speed: 220, walkPhase: 0, facing: 1 };
     this.npcs = [];
     this.keys = new Set();
@@ -113,13 +175,7 @@ export class SectorWorld {
     const cfg = WORLD_CONFIGS[this.sector];
     this.npcs = cfg.team.map((member, i) => {
       const z = cfg.zones[member.zoneIdx] || cfg.zones[0];
-      return {
-        ...member,
-        baseX: z.x - 42,
-        x: z.x - 42,
-        y: z.y + 34,
-        phase: i * 1.7
-      };
+      return { ...member, baseX: z.x - 42, x: z.x - 42, y: z.y + 34, phase: i * 1.7 };
     });
   }
 
@@ -159,27 +215,25 @@ export class SectorWorld {
     }
 
     if (scenario) {
-      const haystack = `${scenario.id} ${scenario.channel} ${scenario.title}`.toLowerCase();
-      let matchedZone = cfg.zones[0];
-      for (const z of cfg.zones) {
-        if (z.keywords.some(kw => haystack.includes(kw))) {
-          matchedZone = z;
-          break;
-        }
-      }
+      const mapped = SCENARIO_SCENE_MAP[scenario.id];
+      const zoneIdx = mapped ? mapped.zoneIdx : 0;
+      const matchedZone = cfg.zones[zoneIdx] || cfg.zones[0];
+      const artifactName = mapped?.artifact || matchedZone.artifact;
+      this.envTheme = mapped?.env || "datacenter";
+
       this.issueNode = {
         x: matchedZone.x + 22,
         y: matchedZone.y + 38,
         label: scenario.severity || "ISSUE",
         zoneLabel: matchedZone.label,
-        artifact: matchedZone.artifact,
+        artifact: artifactName,
         severity: scenario.severity || "HIGH",
         active: true,
         reached: false
       };
       this.statusText = rcaDone
-        ? `Artefak ${matchedZone.artifact} terverifikasi di ${matchedZone.label} — pilih solusi!`
-        : `Issue di ${matchedZone.label} (${matchedZone.artifact}) — hampiri (!) bersama tim.`;
+        ? `Artefak ${artifactName} terverifikasi di ${matchedZone.label} — pilih solusi!`
+        : `Issue di ${matchedZone.label} (${artifactName}) — hampiri (!) bersama tim.`;
     } else {
       this.issueNode.active = false;
     }
@@ -205,15 +259,11 @@ export class SectorWorld {
   }
 
   walkToIssue() {
-    if (this.issueNode.active) {
-      this.walkTo(this.issueNode.x, this.issueNode.y);
-    }
+    if (this.issueNode.active) this.walkTo(this.issueNode.x, this.issueNode.y);
   }
 
   walkToBacklog() {
-    if (this.backlogNode.active) {
-      this.walkTo(this.backlogNode.x, this.backlogNode.y);
-    }
+    if (this.backlogNode.active) this.walkTo(this.backlogNode.x, this.backlogNode.y);
   }
 
   _update(dt) {
@@ -254,7 +304,6 @@ export class SectorWorld {
     this.player.x = Math.max(28, Math.min(this.canvas.width - 28, this.player.x));
     this.player.y = Math.max(60, Math.min(this.canvas.height - 24, this.player.y));
 
-    // Subtle team patrol animation
     for (const npc of this.npcs) {
       npc.x = npc.baseX + Math.sin(this.time * 1.1 + npc.phase) * 10;
     }
@@ -274,6 +323,143 @@ export class SectorWorld {
         this.backlogNode.active = false;
         this.statusText = `Backlog di ${this.backlogNode.zoneLabel} dibereskan (-3% Tech Debt/Rework)!`;
         if (typeof this.onReachBacklog === "function") this.onReachBacklog();
+      }
+    }
+  }
+
+  _drawThemeBackdrop(ctx, w) {
+    switch (this.envTheme) {
+      case "mrt_tunnel":
+      case "intermodal_hub": {
+        ctx.fillStyle = "rgba(56, 189, 248, 0.08)";
+        ctx.fillRect(0, 44, w, 38);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 56); ctx.lineTo(w, 56);
+        ctx.moveTo(0, 70); ctx.lineTo(w, 70);
+        ctx.stroke();
+        const trainX = ((this.time * 95) % (w + 260)) - 240;
+        ctx.fillStyle = this.envTheme === "intermodal_hub" ? "#e11d48" : "#0ea5e9";
+        ctx.fillRect(trainX, 49, 210, 24);
+        ctx.fillStyle = "#e0f2fe";
+        for (let wx = 12; wx < 190; wx += 28) ctx.fillRect(trainX + wx, 54, 18, 9);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(trainX + 204, 53, 6, 16);
+        break;
+      }
+      case "seaport": {
+        ctx.fillStyle = "rgba(14, 165, 233, 0.2)";
+        ctx.fillRect(0, 42, w, 40);
+        const shipX = 520 + Math.sin(this.time * 0.6) * 28;
+        ctx.fillStyle = "#0284c7";
+        ctx.fillRect(shipX, 50, 140, 24);
+        ctx.fillStyle = "#f97316";
+        ctx.fillRect(shipX + 20, 44, 24, 10);
+        ctx.fillStyle = "#22c55e";
+        ctx.fillRect(shipX + 50, 44, 24, 10);
+        ctx.fillStyle = "#eab308";
+        ctx.fillRect(shipX + 80, 44, 24, 10);
+        break;
+      }
+      case "soc_cyber": {
+        for (let rx = 80; rx < w; rx += 160) {
+          const pulse = (Math.sin(this.time * 4 + rx) + 1) * 0.5;
+          ctx.strokeStyle = `rgba(255, 42, 133, ${0.18 + pulse * 0.45})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(rx, 60, 14 + pulse * 8, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        break;
+      }
+      case "satellite_3t": {
+        const satX = 120 + ((this.time * 45) % (w - 200));
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(satX - 18, 52, 12, 8);
+        ctx.fillRect(satX + 6, 52, 12, 8);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(satX - 6, 50, 12, 12);
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.35)";
+        ctx.beginPath();
+        ctx.arc(satX, 66, 12 + (this.time * 18) % 16, 0.2, Math.PI - 0.2);
+        ctx.stroke();
+        break;
+      }
+      case "dam_reservoir": {
+        ctx.fillStyle = "rgba(14, 165, 233, 0.24)";
+        ctx.fillRect(0, 44, w * 0.55, 36);
+        ctx.fillStyle = "#64748b";
+        ctx.fillRect(w * 0.55, 42, 26, 40);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
+        const flow = (this.time * 40) % 20;
+        ctx.fillRect(w * 0.55 + 26 + flow, 56, 30, 10);
+        break;
+      }
+      case "solar_grid": {
+        for (let px = 60; px < w - 60; px += 90) {
+          ctx.fillStyle = "#1d4ed8";
+          ctx.strokeStyle = "#93c5fd";
+          ctx.fillRect(px, 48, 42, 24);
+          ctx.strokeRect(px, 48, 42, 24);
+        }
+        break;
+      }
+      case "ikn_city": {
+        for (let tx = 80; tx < w - 80; tx += 120) {
+          ctx.fillStyle = "rgba(16, 185, 129, 0.18)";
+          ctx.fillRect(tx, 46, 32, 34);
+          ctx.fillStyle = "#fbbf24";
+          ctx.fillRect(tx + 8, 52, 5, 5);
+          ctx.fillRect(tx + 19, 52, 5, 5);
+        }
+        break;
+      }
+      case "mbg_health": {
+        for (let hx = 80; hx < w - 80; hx += 150) {
+          ctx.fillStyle = "rgba(16, 185, 129, 0.2)";
+          ctx.fillRect(hx, 46, 44, 32);
+          ctx.fillStyle = "#34d399";
+          ctx.fillRect(hx + 18, 51, 8, 22);
+          ctx.fillRect(hx + 11, 58, 22, 8);
+        }
+        break;
+      }
+      case "bridge_road": {
+        ctx.fillStyle = "rgba(250, 204, 21, 0.14)";
+        ctx.fillRect(0, 44, w, 10);
+        const boomX = 120 + Math.sin(this.time * 0.9) * 55;
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(40, 78);
+        ctx.lineTo(boomX + 80, 50);
+        ctx.stroke();
+        break;
+      }
+      case "ministry_3t": {
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.35)";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(130, 62);
+        ctx.quadraticCurveTo(320, 42, 525, 62);
+        ctx.quadraticCurveTo(610, 44, 695, 62);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        break;
+      }
+      default: {
+        for (let sx = 45; sx < w - 40; sx += 95) {
+          ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+          ctx.strokeStyle = "rgba(0, 240, 255, 0.3)";
+          ctx.fillRect(sx, 48, 38, 28);
+          ctx.strokeRect(sx, 48, 38, 28);
+          const blink = Math.sin(this.time * 5 + sx) > 0;
+          ctx.fillStyle = blink ? "#00f0ff" : "#ff2a85";
+          ctx.fillRect(sx + 6, 54, 5, 4);
+          ctx.fillStyle = "#10b981";
+          ctx.fillRect(sx + 15, 54, 5, 4);
+        }
       }
     }
   }
@@ -304,67 +490,10 @@ export class SectorWorld {
     ctx.fillRect(0, 0, w, 34);
     ctx.fillStyle = cfg.accent;
     ctx.font = "bold 11px 'JetBrains Mono', monospace";
-    ctx.fillText(`◈ ${cfg.title}`, 14, 21);
+    ctx.fillText(`◈ ${cfg.title} // ${this.envTheme.toUpperCase()}`, 14, 21);
 
-    if (this.sector === "mrt_transport") {
-      ctx.fillStyle = "rgba(56, 189, 248, 0.08)";
-      ctx.fillRect(0, 44, w, 38);
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, 56); ctx.lineTo(w, 56);
-      ctx.moveTo(0, 70); ctx.lineTo(w, 70);
-      ctx.stroke();
+    this._drawThemeBackdrop(ctx, w);
 
-      const trainX = ((this.time * 95) % (w + 260)) - 240;
-      ctx.fillStyle = "#0ea5e9";
-      ctx.fillRect(trainX, 49, 210, 24);
-      ctx.fillStyle = "#e0f2fe";
-      for (let wx = 12; wx < 190; wx += 28) {
-        ctx.fillRect(trainX + wx, 54, 18, 9);
-      }
-      ctx.fillStyle = "#f59e0b";
-      ctx.fillRect(trainX + 204, 53, 6, 16);
-    } else if (this.sector === "it_govtech") {
-      for (let sx = 45; sx < w - 40; sx += 95) {
-        ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
-        ctx.strokeStyle = "rgba(0, 240, 255, 0.3)";
-        ctx.fillRect(sx, 48, 38, 28);
-        ctx.strokeRect(sx, 48, 38, 28);
-        const blink = Math.sin(this.time * 5 + sx) > 0;
-        ctx.fillStyle = blink ? "#00f0ff" : "#ff2a85";
-        ctx.fillRect(sx + 6, 54, 5, 4);
-        ctx.fillStyle = "#10b981";
-        ctx.fillRect(sx + 15, 54, 5, 4);
-      }
-    } else if (this.sector === "konstruksi_pupr") {
-      ctx.fillStyle = "rgba(250, 204, 21, 0.14)";
-      ctx.fillRect(0, 44, w, 10);
-      const boomX = 120 + Math.sin(this.time * 0.9) * 55;
-      ctx.strokeStyle = "#facc15";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(40, 78);
-      ctx.lineTo(boomX + 80, 50);
-      ctx.stroke();
-      ctx.strokeStyle = "#94a3b8";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(boomX + 60, 53);
-      ctx.lineTo(boomX + 60, 76);
-      ctx.stroke();
-    } else if (this.sector === "kementerian_publik") {
-      ctx.strokeStyle = "rgba(52, 211, 153, 0.3)";
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      ctx.moveTo(130, 62);
-      ctx.quadraticCurveTo(320, 42, 525, 62);
-      ctx.quadraticCurveTo(610, 44, 695, 62);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    // Zone pads + Artifact badge per zone
     for (const z of cfg.zones) {
       const isActiveZone = this.issueNode.active && this.issueNode.zoneLabel === z.label;
       ctx.fillStyle = isActiveZone ? "rgba(255, 255, 255, 0.06)" : "rgba(255, 255, 255, 0.03)";
@@ -380,15 +509,15 @@ export class SectorWorld {
       ctx.textAlign = "center";
       ctx.fillText(z.label, z.x, z.y - 8);
 
-      // Artifact pill inside each zone
+      const artName = isActiveZone && this.issueNode.artifact ? this.issueNode.artifact : z.artifact;
       ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
       ctx.beginPath();
-      ctx.roundRect(z.x - 56, z.y - 1, 112, 18, 6);
+      ctx.roundRect(z.x - 62, z.y - 1, 124, 18, 6);
       ctx.fill();
       ctx.fillStyle = isActiveZone && this.rcaDone ? "#34d399" : "#94a3b8";
       ctx.font = "9px 'JetBrains Mono', monospace";
       const mark = isActiveZone && this.rcaDone ? "✓" : "";
-      ctx.fillText(`${z.artifactIcon} ${z.artifact} ${mark}`.trim(), z.x, z.y + 11);
+      ctx.fillText(`${z.artifactIcon} ${artName} ${mark}`.trim(), z.x, z.y + 11);
     }
     ctx.textAlign = "left";
   }
@@ -441,40 +570,33 @@ export class SectorWorld {
     ctx.save();
     ctx.translate(x, y - bob);
 
-    // Shadow
     ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
     ctx.beginPath();
     ctx.ellipse(0, 16 + bob, isPlayer ? 11 : 9, 4, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Legs (GTA-style dark trousers)
     ctx.fillStyle = "#0f172a";
     ctx.fillRect(-5, 8, 4, 8);
     ctx.fillRect(1, 8, 4, 8);
 
-    // Torso / Jacket / Vest
     ctx.fillStyle = shirt;
     ctx.beginPath();
     ctx.roundRect(-8, -4, 16, 14, 4);
     ctx.fill();
 
-    // Vice neon trim / vest stripe
     if (trim) {
       ctx.fillStyle = trim;
       ctx.fillRect(-2, -3, 4, 12);
     }
 
-    // Head
     ctx.fillStyle = "#fde68a";
     ctx.beginPath();
     ctx.arc(0, -11, 6.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Vice City Sunglasses (GTA 6 flair!)
     ctx.fillStyle = "#090214";
     ctx.fillRect(facing > 0 ? -2 : -5, -13, 7, 2.5);
 
-    // Outfit headgear
     if (outfit === "hardhat") {
       ctx.fillStyle = "#facc15";
       ctx.beginPath();
@@ -493,7 +615,6 @@ export class SectorWorld {
       ctx.fill();
     }
 
-    // Label tag
     ctx.fillStyle = isPlayer ? "#00f0ff" : "#cbd5e1";
     ctx.font = isPlayer ? "bold 9px 'JetBrains Mono', monospace" : "8px 'JetBrains Mono', monospace";
     ctx.textAlign = "center";
@@ -502,7 +623,6 @@ export class SectorWorld {
   }
 
   _drawTeamAndPlayer(ctx, cfg) {
-    // Draw team NPCs
     for (const npc of this.npcs) {
       const bob = Math.abs(Math.sin(this.time * 2.2 + npc.phase)) * 1.4;
       this._drawHuman(ctx, {
@@ -518,7 +638,6 @@ export class SectorWorld {
       });
     }
 
-    // Draw PM (Player)
     const p = this.player;
     const isMoving = this.keys.size > 0 || p.targetX !== null;
     const bob = isMoving ? Math.abs(Math.sin(p.walkPhase)) * 3 : 0;
