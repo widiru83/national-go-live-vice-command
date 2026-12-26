@@ -245,7 +245,7 @@ export class SectorWorld {
     const cfg = WORLD_CONFIGS[this.sector];
     this.npcs = cfg.team.map((member, i) => {
       const z = cfg.zones[member.zoneIdx] || cfg.zones[0];
-      return { ...member, baseX: z.x - 42, x: z.x - 42, y: z.y + 34, phase: i * 1.7 };
+      return { ...member, baseX: z.x - 40, x: z.x - 40, y: z.y + 52, phase: i * 1.7 };
     });
   }
 
@@ -292,11 +292,12 @@ export class SectorWorld {
       this.envTheme = mapped?.env || "datacenter";
 
       this.issueNode = {
-        x: matchedZone.x + 22,
-        y: matchedZone.y + 38,
+        x: matchedZone.x + 28,
+        y: matchedZone.y + 46,
         label: scenario.severity || "ISSUE",
         zoneLabel: matchedZone.label,
         artifact: artifactName,
+        channel: scenario.channel || "",
         severity: scenario.severity || "HIGH",
         active: true,
         reached: false
@@ -508,14 +509,38 @@ export class SectorWorld {
         break;
       }
       case "ministry_3t": {
-        ctx.strokeStyle = "rgba(52, 211, 153, 0.35)";
+        // Stylized Indonesian archipelago islands + active 3T route + moving pioneer plane
+        const islands = [
+          [75, 68, 42, 10], [160, 72, 55, 9], [280, 66, 38, 11],
+          [385, 71, 48, 9], [520, 68, 44, 10], [665, 67, 56, 11]
+        ];
+        ctx.fillStyle = "rgba(16, 185, 129, 0.25)";
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.45)";
+        ctx.lineWidth = 1;
+        for (const [ix, iy, iw, ih] of islands) {
+          ctx.beginPath();
+          ctx.ellipse(ix, iy, iw, ih, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.5)";
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
-        ctx.moveTo(130, 62);
-        ctx.quadraticCurveTo(320, 42, 525, 62);
-        ctx.quadraticCurveTo(610, 44, 695, 62);
+        ctx.moveTo(130, 64);
+        ctx.quadraticCurveTo(320, 38, 525, 64);
+        ctx.quadraticCurveTo(610, 40, 695, 64);
         ctx.stroke();
         ctx.setLineDash([]);
+        // Moving pioneer plane along 3T corridor
+        const planeX = 90 + ((this.time * 55) % (w - 160));
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.moveTo(planeX + 10, 50);
+        ctx.lineTo(planeX - 6, 45);
+        ctx.lineTo(planeX - 3, 50);
+        ctx.lineTo(planeX - 6, 55);
+        ctx.closePath();
+        ctx.fill();
         break;
       }
       default: {
@@ -560,7 +585,8 @@ export class SectorWorld {
     ctx.fillRect(0, 0, w, 34);
     ctx.fillStyle = cfg.accent;
     ctx.font = "bold 11px 'JetBrains Mono', monospace";
-    ctx.fillText(`◈ ${cfg.title} // ${this.envTheme.toUpperCase()}`, 14, 21);
+    const chLabel = this.issueNode.channel ? ` · #${this.issueNode.channel}` : "";
+    ctx.fillText(`◈ ${cfg.title} // ${this.envTheme.toUpperCase()}${chLabel}`, 14, 21);
 
     this._drawThemeBackdrop(ctx, w);
 
@@ -570,24 +596,24 @@ export class SectorWorld {
       ctx.strokeStyle = isActiveZone ? cfg.accent : "rgba(255, 255, 255, 0.14)";
       ctx.lineWidth = isActiveZone ? 1.5 : 1;
       ctx.beginPath();
-      ctx.roundRect(z.x - 76, z.y - 24, 152, 90, 10);
+      ctx.roundRect(z.x - 76, z.y - 26, 152, 102, 10);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = "rgba(226, 232, 240, 0.85)";
+      ctx.fillStyle = "rgba(226, 232, 240, 0.9)";
       ctx.font = "bold 10px 'JetBrains Mono', monospace";
       ctx.textAlign = "center";
-      ctx.fillText(z.label, z.x, z.y - 8);
+      ctx.fillText(z.label, z.x, z.y - 10);
 
       const artName = isActiveZone && this.issueNode.artifact ? this.issueNode.artifact : z.artifact;
-      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
       ctx.beginPath();
-      ctx.roundRect(z.x - 62, z.y - 1, 124, 18, 6);
+      ctx.roundRect(z.x - 66, z.y - 2, 132, 18, 6);
       ctx.fill();
       ctx.fillStyle = isActiveZone && this.rcaDone ? "#34d399" : "#94a3b8";
       ctx.font = "9px 'JetBrains Mono', monospace";
       const mark = isActiveZone && this.rcaDone ? "✓" : "";
-      ctx.fillText(`${z.artifactIcon} ${artName} ${mark}`.trim(), z.x, z.y + 11);
+      ctx.fillText(`${z.artifactIcon} ${artName} ${mark}`.trim(), z.x, z.y + 10);
     }
     ctx.textAlign = "left";
   }
