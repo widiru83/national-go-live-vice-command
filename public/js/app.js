@@ -62,10 +62,6 @@ function render() {
   if (!state) return;
 
   const sectorCfg = getSectorConfig(state.sector);
-  const sectorSelect = document.getElementById("sector-select");
-  if (sectorSelect && sectorSelect.value !== sectorCfg.id) {
-    sectorSelect.value = sectorCfg.id;
-  }
 
   document.getElementById("day-counter").textContent = `${state.day} / ${BALANCE.MAX_DAYS}`;
   document.getElementById("act-label").textContent = `${sectorCfg.badge} · ${getActLabel(state.day)}`;
@@ -559,18 +555,7 @@ function confirmReset() {
   render();
 }
 
-function handleSectorChange(newSector) {
-  setActiveSector(newSector);
-  state = loadSavedState(scenarios, newSector);
-  persistState(state);
-  SFX.incidentPing();
-  render();
-}
-
 function wireEvents() {
-  document.getElementById("sector-select")?.addEventListener("change", event => {
-    handleSectorChange(event.target.value);
-  });
   document.getElementById("audio-toggle-btn").addEventListener("click", () => {
     const enabled = toggleAudioEnabled();
     document.getElementById("audio-icon").textContent = enabled ? "🔊" : "🔇";
