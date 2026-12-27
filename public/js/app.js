@@ -19,6 +19,31 @@ import {
 } from "./engine.js";
 import { SectorWorld } from "./world.js";
 
+const ALLOWED_VICE_HOSTS = new Set([
+  "vice-command-golive-83.web.app",
+  "vice-command-golive-83.firebaseapp.com"
+]);
+const isViceEmbedded = (() => {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+})();
+if (
+  isViceEmbedded ||
+  window.location.protocol === "file:" ||
+  !ALLOWED_VICE_HOSTS.has(window.location.hostname)
+) {
+  document.body.innerHTML =
+    '<div style="font-family:system-ui,sans-serif;max-width:520px;margin:80px auto;padding:24px;border:1px solid #334155;border-radius:10px;background:#0f172a;color:#f8fafc;">' +
+    '<h2 style="margin:0 0 10px;font-size:20px;">Unauthorized Mirror / Framing Blocked</h2>' +
+    '<p style="margin:0 0 16px;color:#cbd5e1;font-size:14px;line-height:1.5;">National Go-Live: Vice Command is only authorized to run from its official Firebase Hosting origin.</p>' +
+    '<a href="https://vice-command-golive-83.web.app/" style="color:#38bdf8;font-weight:700;text-decoration:none;">Open Official Vice Command →</a>' +
+    "</div>";
+  throw new Error("Unauthorized origin");
+}
+
 const SCENARIOS_VERSION = "2.0.0";
 const ACTIVE_SECTOR_KEY = "vice_command_active_sector_v1";
 
