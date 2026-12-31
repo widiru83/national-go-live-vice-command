@@ -623,7 +623,45 @@ function wireEvents() {
   });
 }
 
+function startSplashScreen() {
+  const splash = document.getElementById("splash-screen");
+  if (!splash) return;
+  const bar = document.getElementById("splash-progress");
+  const countdown = document.getElementById("splash-countdown");
+  const skipBtn = document.getElementById("splash-skip-btn");
+
+  let remaining = 5;
+  let closed = false;
+
+  const dismiss = () => {
+    if (closed) return;
+    closed = true;
+    clearInterval(timer);
+    splash.classList.add("opacity-0", "pointer-events-none");
+    setTimeout(() => splash.classList.add("hidden"), 500);
+  };
+
+  if (bar) {
+    requestAnimationFrame(() => {
+      bar.style.width = "100%";
+      bar.style.transitionDuration = "5000ms";
+    });
+  }
+
+  const timer = setInterval(() => {
+    remaining -= 1;
+    if (remaining <= 0) {
+      dismiss();
+    } else if (countdown) {
+      countdown.textContent = `Memuat Command Room... ${remaining}s`;
+    }
+  }, 1000);
+
+  skipBtn?.addEventListener("click", dismiss);
+}
+
 async function init() {
+  startSplashScreen();
   wireEvents();
   const worldCanvas = document.getElementById("sector-world");
   if (worldCanvas) {

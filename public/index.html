@@ -48,6 +48,33 @@
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-vice-magenta/40 selection:text-white">
   <div class="scanlines"></div>
 
+  <!-- 5-SECOND SPLASH SCREEN -->
+  <div id="splash-screen" class="fixed inset-0 z-50 bg-[#0b0318] flex items-center justify-center p-4 transition-opacity duration-500">
+    <img src="./assets/splash-hero.jpg" alt="National Go-Live: Vice Command Splash" class="absolute inset-0 w-full h-full object-cover opacity-55" />
+    <div class="absolute inset-0 bg-gradient-to-t from-[#0b0318] via-[#0b0318]/55 to-[#0b0318]/85"></div>
+    <div class="relative z-10 max-w-xl w-full vice-card vice-card-cyan rounded-2xl p-6 sm:p-8 text-center space-y-4 fade-in">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-mono font-bold tracking-widest uppercase bg-vice-magenta/20 border border-vice-magenta/60 text-vice-magenta">
+        <span class="w-2 h-2 rounded-full bg-vice-magenta animate-ping"></span>
+        VICE COMMAND // INITIALIZING
+      </div>
+      <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-wide text-white uppercase">
+        NATIONAL GO-LIVE: <span class="text-transparent bg-clip-text bg-gradient-to-r from-vice-cyan via-vice-magenta to-vice-coral">VICE COMMAND</span>
+      </h2>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        Simulasi Manajemen Krisis 30 Hari · 120 Skenario Proyek Strategis Indonesia (GovTech, MRT, Konstruksi PSN &amp; Kementerian)
+      </p>
+      <div class="space-y-2 pt-2">
+        <div class="w-full h-2 bg-black/60 rounded-full overflow-hidden border border-white/15">
+          <div id="splash-progress" class="h-full bg-gradient-to-r from-vice-magenta via-vice-coral to-vice-cyan transition-all duration-1000 ease-linear" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+          <span id="splash-countdown">Memuat Command Room... 5s</span>
+          <button id="splash-skip-btn" type="button" class="text-vice-cyan hover:underline font-semibold">Lewati →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- HEADER -->
   <header class="sticky top-0 z-30 border-b border-white/10 bg-[#0b0318]/85 backdrop-blur-xl">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
